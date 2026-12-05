@@ -25,11 +25,5 @@ return new class extends Migration
         });
     }
 
-    public function down(): void
-    {
-        Schema::table('employees', function (Blueprint $table) {
-            $table->dropForeign(['site_id']);
-            $table->dropColumn(['employee_id', 'qr_id', 'name', 'phone', 'designation', 'site_id', 'status']);
-        });
-    }
+
 };
