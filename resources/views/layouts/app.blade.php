@@ -11,7 +11,7 @@
     <link rel="dns-prefetch" href="//fonts.bunny.net">
     <link href="https://fonts.bunny.net/css?family=Nunito" rel="stylesheet">
 
-    <!-- Bootstrap Icons (Optional for icons) -->
+    <!-- Bootstrap Icons -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 
     <!-- Scripts -->
@@ -39,7 +39,7 @@
                         </a>
                     </li>
 
-                    <!-- Topic 1: My Site (Collapsible Dropdown) -->
+                    <!-- Topic 1: My Site -->
                     <li class="nav-item mb-1">
                         <a class="nav-link text-white d-flex justify-content-between align-items-center {{ request()->is('*site*') ? 'bg-warning text-dark fw-bold' : '' }}" data-bs-toggle="collapse" href="#siteMenu" role="button" aria-expanded="{{ request()->is('*site*') ? 'true' : 'false' }}">
                             <span>🏗️ {{ __('My Site') }}</span>
@@ -62,36 +62,35 @@
 
                     <!-- Topic 3: Employee Management -->
                     <li class="nav-item mb-1">
-                        <a class="nav-link text-white d-flex justify-content-between align-items-center" data-bs-toggle="collapse" href="#empMenu" role="button" aria-expanded="false">
-                            <span>👷 {{ __('Employee Management') }}</span>
+                        <a class="nav-link text-white d-flex justify-content-between align-items-center {{ request()->is('*employe*') ? 'bg-warning text-dark fw-bold' : '' }}" data-bs-toggle="collapse" href="#empMenu" role="button" aria-expanded="{{ request()->is('*employe*') ? 'true' : 'false' }}">
+                            <span>👷 {{ __('Employees') }}</span>
                             <small>▼</small>
                         </a>
                         <div class="collapse {{ request()->is('*employe*') ? 'show' : '' }}" id="empMenu">
                             <ul class="btn-toggle-nav list-unstyled fw-normal pb-1 small ps-3 mt-1">
-                                <li><a href="/employe" class="nav-link text-white-50 py-1">👥 {{ __('View Employee') }}</a></li>
+                                <li><a href="{{ route('employee.index') }}" class="nav-link {{ request()->is('employe') ? 'text-warning fw-bold' : 'text-white-50' }} py-1">👥 {{ __('View Employees') }}</a></li>
+                                <li><a href="{{ route('employee.create') }}" class="nav-link {{ request()->is('create-employee') ? 'text-warning fw-bold' : 'text-white-50' }} py-1">➕ {{ __('Register Employee') }}</a></li>
                             </ul>
                         </div>
                     </li>
 
-                    <!-- Topic 4: User Management -->
+                    <!-- Topic 4: QR Attendance -->
                     <li class="nav-item mb-1">
-                        <a class="nav-link text-white d-flex justify-content-between align-items-center" data-bs-toggle="collapse" href="#userMenu" role="button" aria-expanded="false">
-                            <span>👥 {{ __('User Management') }}</span>
+                        <a class="nav-link text-white d-flex justify-content-between align-items-center {{ request()->is('*attendance*') ? 'bg-warning text-dark fw-bold' : '' }}" data-bs-toggle="collapse" href="#attendanceMenu" role="button" aria-expanded="{{ request()->is('*attendance*') ? 'true' : 'false' }}">
+                            <span>📱 {{ __('Attendance') }}</span>
                             <small>▼</small>
                         </a>
-                        <div class="collapse {{ request()->is('*user*') ? 'show' : '' }}" id="userMenu">
+                        <div class="collapse {{ request()->is('*attendance*') ? 'show' : '' }}" id="attendanceMenu">
                             <ul class="btn-toggle-nav list-unstyled fw-normal pb-1 small ps-3 mt-1">
-                                <li><a href="/view_user" class="nav-link text-white-50 py-1">📋 {{ __('View User') }}</a></li>
-                                @if (Route::has('register'))
-                                    <li><a href="{{ route('register') }}" class="nav-link text-white-50 py-1">➕ {{ __('Register New User') }}</a></li>
-                                @endif
+                                <li><a href="{{ route('attendance.scanner') }}" class="nav-link {{ request()->is('attendance/scanner') ? 'text-warning fw-bold' : 'text-white-50' }} py-1">📷 {{ __('QR Scanner') }}</a></li>
+                                <li><a href="{{ route('attendance.index') }}" class="nav-link {{ request()->is('attendance') ? 'text-warning fw-bold' : 'text-white-50' }} py-1">📋 {{ __('Daily Report') }}</a></li>
                             </ul>
                         </div>
                     </li>
 
                 </ul>
 
-                <!-- Sidebar Bottom: Need Help Box & User Dropdown -->
+                <!-- Need Help Box -->
                 <div class="p-3 mb-3 rounded" style="background-color: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1);">
                     <small class="fw-bold d-block text-white mb-1">Need Help?</small>
                     <small class="text-white-50 d-block mb-2" style="font-size: 11px;">Contact the system administrator</small>
@@ -124,8 +123,6 @@
 
         <!-- Content Area -->
         <div class="flex-grow-1 d-flex flex-column bg-light">
-            
-            <!-- Top Navbar -->
             <nav class="navbar navbar-expand-md navbar-dark border-bottom shadow-sm px-4" style="background-color: #0B1F3A;">
                 <div class="container-fluid {{ request()->is('/') ? 'container' : '' }}">
                     @if(request()->is('/'))
@@ -145,11 +142,6 @@
                                     <a class="nav-link text-white" href="{{ route('login') }}">{{ __('Login') }}</a>
                                 </li>
                             @endif
-                            @if (Route::has('register'))
-                                <li class="nav-item">
-                                    <a class="nav-link text-white" href="{{ route('register') }}">{{ __('Register') }}</a>
-                                </li>
-                            @endif
                         @else
                             <li class="nav-item me-3 text-white">
                                 <span class="badge bg-warning text-dark me-1">Admin</span>
@@ -160,16 +152,13 @@
                 </div>
             </nav>
 
-            <!-- Main Page Content Loading -->
             <main class="p-4 flex-grow-1">
                 @yield('content')
             </main>
 
-            <!-- Footer (Full Width) -->
             <footer class="bg-white border-top py-3 text-center text-muted small mt-auto">
                 &copy; {{ date('Y') }} <strong>ConstraHR</strong>. All rights reserved.
             </footer>
-
         </div>
 
     </div>
