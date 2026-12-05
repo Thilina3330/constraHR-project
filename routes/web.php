@@ -5,6 +5,7 @@ use App\Http\Controllers\HomeController;
 use App\Http\Controllers\SiteController;
 use App\Http\Controllers\SiteExpenseController;
 use App\Http\Controllers\EmployeeController;
+use App\Http\Controllers\Usercontroller;
 
 // Landing Page
 Route::get('/', function () {
@@ -20,19 +21,26 @@ Route::get('/home', [HomeController::class, 'index'])->name('home');
 // Authenticated Routes
 Route::middleware(['auth'])->group(function () {
     
-    // --- 🏗️ Site Management Routes ---
+    // --- Site Management Routes ---
     Route::get('/view-site', [SiteController::class, 'viewSite'])->name('site.view');
     Route::get('/create-site', [SiteController::class, 'index'])->name('site.create');
     Route::post('/store_site', [SiteController::class, 'store'])->name('site.store');
     Route::get('/site-details/{id}', [SiteController::class, 'show'])->name('site.show');
 
-    // --- 💰 Expenses Routes ---
+    // ---  Expenses Routes ---
     Route::get('/expenses', [SiteExpenseController::class, 'index'])->name('expenses.index');
     Route::post('/expenses/store', [SiteExpenseController::class, 'store'])->name('expenses.store');
 
-    // --- 👷 Employee Management Routes ---
+    // ---  Employee Management Routes ---
     Route::get('/employe', [EmployeeController::class, 'index'])->name('employee.index');
     Route::get('/create-employee', [EmployeeController::class, 'create'])->name('employee.create');
     Route::post('/store-employee', [EmployeeController::class, 'store'])->name('employee.store');
     Route::get('/employee/success/{id}', [EmployeeController::class, 'success'])->name('employee.success');
+
+     //--user management routes --//
+    Route::get('/view_user', [Usercontroller::class, 'index'])->name('users.index');
+
+
 });
+
+

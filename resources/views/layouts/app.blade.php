@@ -66,12 +66,12 @@
                             <span>👷 {{ __('Employee Management') }}</span>
                             <small>▼</small>
                         </a>
-                        <div class="collapse {{ request()->is('*employee*') ? 'show' : '' }}" id="empMenu">
-                            <ul class="btn-toggle-nav list-unstyled fw-normal pb-1 small ps-3 mt-1">
-                                <li><a href="{{ route('employees.index') }}" class="nav-link text-white-50 py-1">👥 {{ __('View Employee') }}</a></li>
-                                <li><a href="{{ route('employees.create') }}" class="nav-link text-white-50 py-1">➕ {{ __('Add Employee') }}</a></li>
-                            </ul>
-                        </div>
+                 <div class="collapse {{ request()->routeIs('employee.*') ? 'show' : '' }}" id="empMenu">
+                         <ul class="btn-toggle-nav list-unstyled fw-normal pb-1 small ps-3 mt-1">
+                             <li><a href="{{ route('employee.index') }}" class="nav-link {{ request()->routeIs('employee.index') ? 'text-warning fw-bold' : 'text-white-50' }} py-1">👥 {{ __('View Employee') }}</a></li>
+                            <li><a href="{{ route('employee.create') }}" class="nav-link {{ request()->routeIs('employee.create') ? 'text-warning fw-bold' : 'text-white-50' }} py-1">➕ {{ __('Add Employee') }}</a></li>
+                         </ul>
+                </div>
                     </li>
 
                     <!-- Topic 4: User Management -->
