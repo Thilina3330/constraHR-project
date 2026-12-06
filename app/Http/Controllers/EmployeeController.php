@@ -8,50 +8,48 @@ use App\Models\Site;
 
 class EmployeeController extends Controller
 {
-    
     public function index()
     {
         $employees = Employee::with('site')->latest()->get();
         return view('employe.employe', compact('employees'));
     }
 
-    
     public function create()
     {
         $sites = Site::all();
         return view('employe.create', compact('sites'));
     }
 
-    
     public function store(Request $request)
     {
         $request->validate([
-            'name' => 'required|string|max:255',
-            'phone' => 'nullable|string|max:20',
-            'designation' => 'required|string',
-            'site_id' => 'required|exists:sites,Site_id',
+            'name'              => 'required|string|max:255',
+            'phone'             => 'required|string|max:15',
+            'nic'               => 'required|string|max:15|unique:employees,nic',
+            'role'              => 'required|string',
+            'daily_wage'        => 'required|numeric|min:0',
+            'site_id'           => 'nullable|exists:sites,Site_id',
+            'joined_date'       => 'required|date',
+            'emergency_contact' => 'nullable|string|max:15',
+            'address'           => 'nullable|string',
         ]);
 
-        
-        $count = Employee::count() + 1;
-        $employee_id = 'EMP-' . str_pad($count, 4, '0', STR_PAD_LEFT);
-        $qr_id = 'QR-' . str_pad($count, 6, '0', STR_PAD_LEFT);
+        $nextNumber = (Employee::max('id') ?? 0) + 1;
+        $employee_id = 'EMP-' . str_pad($nextNumber, 4, '0', STR_PAD_LEFT);
+        $qr_id = 'QR-' . str_pad($nextNumber, 6, '0', STR_PAD_LEFT);
 
-        $employee = Employee::create([
-            'employee_id' => $employee_id,
-            'qr_id' => $qr_id,
-            'name' => $request->name,
-            'phone' => $request->phone,
-            'designation' => $request->designation,
-            'site_id' => $request->site_id,
-            'status' => 'active',
-        ]);
+        $data = $request->all();
+        $data['employee_id'] = $employee_id;
+        $data['qr_id'] = $qr_id;
+        $data['qr_code'] = $employee_id;
+        $data['designation'] = $request->role;
+        $data['status'] = 'active';
 
-        
+        $employee = Employee::create($data);
+
         return redirect()->route('employee.success', $employee->id);
     }
 
-    // Desktop - 21: Employee Registration Successful View
     public function success($id)
     {
         $employee = Employee::with('site')->findOrFail($id);

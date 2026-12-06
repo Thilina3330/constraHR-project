@@ -61,7 +61,7 @@
                             <th class="ps-4">#</th>
                             <th>Emp ID</th>
                             <th>Employee Name</th>
-                            <th>Designation</th>
+                            <th>Role / Designation</th>
                             <th>Site Location</th>
                             <th>Check-in</th>
                             <th>Check-out</th>
@@ -72,10 +72,10 @@
                         @forelse ($attendances as $att)
                             <tr>
                                 <td class="ps-4">{{ $loop->iteration }}</td>
-                                <td><span class="badge bg-secondary font-monospace">{{ $att->employee->employee_id }}</span></td>
+                                <td><span class="badge bg-secondary font-monospace">{{ $att->employee->employee_code }}</span></td>
                                 <td class="fw-bold">{{ $att->employee->name }}</td>
-                                <td><span class="badge bg-warning text-dark">{{ $att->employee->designation }}</span></td>
-                                <td>{{ $att->site->Site_name ?? $att->site->site_name }}</td>
+                                <td><span class="badge bg-warning text-dark">{{ $att->employee->role ?? $att->employee->designation ?? 'N/A' }}</span></td>
+                                <td>{{ $att->site ? ($att->site->Site_name ?? $att->site->site_name) : 'Not Assigned' }}</td>
                                 <td class="text-success fw-bold">{{ date('h:i A', strtotime($att->check_in)) }}</td>
                                 <td>
                                     @if ($att->check_out)
