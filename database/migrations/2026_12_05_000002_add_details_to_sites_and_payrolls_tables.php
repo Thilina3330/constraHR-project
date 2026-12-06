@@ -1,3 +1,4 @@
+
 <?php
 
 use Illuminate\Database\Migrations\Migration;
@@ -9,25 +10,50 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('sites', function (Blueprint $table) {
-            $table->decimal('budget', 14, 2)->default(0)->after('site_engineer_id');
-            $table->text('description')->nullable()->after('budget');
-            $table->string('status')->default('active')->after('description');
+            if (!Schema::hasColumn('sites', 'budget')) {
+                $table->decimal('budget', 14, 2)->default(0);
+            }
+
+            if (!Schema::hasColumn('sites', 'description')) {
+                $table->text('description')->nullable();
+            }
+
+            if (!Schema::hasColumn('sites', 'status')) {
+                $table->string('status')->default('active');
+            }
+
+            if (!Schema::hasColumn('sites', 'progress')) {
+                $table->unsignedTinyInteger('progress')->default(0);
+            }
         });
 
         Schema::table('payrolls', function (Blueprint $table) {
-            $table->decimal('allowances', 10, 2)->default(0)->after('overtime_pay');
-            $table->decimal('advance_deduction', 10, 2)->default(0)->after('deductions');
+            if (!Schema::hasColumn('payrolls', 'allowances')) {
+                $table->decimal('allowances', 10, 2)->default(0);
+            }
+
+            if (!Schema::hasColumn('payrolls', 'advance_deduction')) {
+                $table->decimal('advance_deduction', 10, 2)->default(0);
+            }
         });
     }
 
     public function down(): void
     {
         Schema::table('sites', function (Blueprint $table) {
-            $table->dropColumn(['budget', 'description', 'status']);
+            $table->dropColumn([
+                'budget',
+                'description',
+                'status',
+                'progress'
+            ]);
         });
 
         Schema::table('payrolls', function (Blueprint $table) {
-            $table->dropColumn(['allowances', 'advance_deduction']);
+            $table->dropColumn([
+                'allowances',
+                'advance_deduction'
+            ]);
         });
     }
 };
