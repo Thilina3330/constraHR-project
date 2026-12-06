@@ -6,6 +6,7 @@ use App\Http\Controllers\SiteController;
 use App\Http\Controllers\SiteExpenseController;
 use App\Http\Controllers\EmployeeController;
 use App\Http\Controllers\Usercontroller;
+use App\Http\Controllers\Attendencecontroller;
 
 // Landing Page
 Route::get('/', function () {
@@ -39,6 +40,10 @@ Route::middleware(['auth'])->group(function () {
 
      //--user management routes --//
     Route::get('/view_user', [Usercontroller::class, 'index'])->name('users.index');
+
+    //--Attendence controller routes --//
+    Route::get('/attendance', [App\Http\Controllers\AttendanceController::class, 'index'])->name('attendance.index');
+Route::post('/attendance/scan', [App\Http\Controllers\AttendanceController::class, 'scan'])->name('attendance.scan');
 
 
 });
