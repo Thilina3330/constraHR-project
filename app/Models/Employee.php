@@ -10,10 +10,14 @@ class Employee extends Model
     protected $fillable = [
         'employee_id',
         'qr_id',
+        'qr_code',
         'name',
         'phone',
+        'role',
         'designation',
+        'daily_wage',
         'site_id',
+        'joined_date',
         'status',
     ];
 

@@ -33,17 +33,21 @@ class EmployeeController extends Controller
         ]);
 
         
-        $count = Employee::count() + 1;
-        $employee_id = 'EMP-' . str_pad($count, 4, '0', STR_PAD_LEFT);
-        $qr_id = 'QR-' . str_pad($count, 6, '0', STR_PAD_LEFT);
+        $nextNumber = (Employee::max('id') ?? 0) + 1;
+        $employee_id = 'EMP-' . str_pad($nextNumber, 4, '0', STR_PAD_LEFT);
+        $qr_id = 'QR-' . str_pad($nextNumber, 6, '0', STR_PAD_LEFT);
 
         $employee = Employee::create([
             'employee_id' => $employee_id,
             'qr_id' => $qr_id,
+            'qr_code' => $employee_id,
             'name' => $request->name,
             'phone' => $request->phone,
+            'role' => $request->designation,
             'designation' => $request->designation,
+            'daily_wage' => 0,
             'site_id' => $request->site_id,
+            'joined_date' => now()->toDateString(),
             'status' => 'active',
         ]);
 
