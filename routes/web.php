@@ -7,6 +7,7 @@ use App\Http\Controllers\SiteExpenseController;
 use App\Http\Controllers\EmployeeController;
 use App\Http\Controllers\Usercontroller;
 use App\Http\Controllers\Attendencecontroller;
+use App\Http\Controllers\ProgressController;
 
 // Landing Page
 Route::get('/', function () {
@@ -43,8 +44,12 @@ Route::middleware(['auth'])->group(function () {
 
     //--Attendence controller routes --//
     Route::get('/attendance', [App\Http\Controllers\AttendanceController::class, 'index'])->name('attendance.index');
-Route::post('/attendance/scan', [App\Http\Controllers\AttendanceController::class, 'scan'])->name('attendance.scan');
+    Route::post('/attendance/scan', [App\Http\Controllers\AttendanceController::class, 'scan'])->name('attendance.scan');
 
+    // --- Daily Progress Routes ---
+    Route::get('/progress', [ProgressController::class, 'index'])->name('progress.index');
+    Route::get('/progress/create', [ProgressController::class, 'create'])->name('progress.create');
+    Route::post('/progress', [ProgressController::class, 'store'])->name('progress.store');
 
 });
 
