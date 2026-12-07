@@ -76,16 +76,14 @@
 
                     <!-- Topic 4: User Management -->
                     <li class="nav-item mb-1">
-                        <a class="nav-link text-white d-flex justify-content-between align-items-center" data-bs-toggle="collapse" href="#userMenu" role="button" aria-expanded="false">
+                        <a class="nav-link text-white d-flex justify-content-between align-items-center {{ request()->is('*_user*') ? 'bg-warning text-dark fw-bold' : '' }}" data-bs-toggle="collapse" href="#userMenu" role="button" aria-expanded="{{ request()->is('*_user*') ? 'true' : 'false' }}">
                             <span>👥 {{ __('User Management') }}</span>
                             <small>▼</small>
                         </a>
-                        <div class="collapse {{ request()->is('*user*') ? 'show' : '' }}" id="userMenu">
+                        <div class="collapse {{ request()->is('*_user*') ? 'show' : '' }}" id="userMenu">
                             <ul class="btn-toggle-nav list-unstyled fw-normal pb-1 small ps-3 mt-1">
-                                <li><a href="/view_user" class="nav-link text-white-50 py-1">📋 {{ __('View User') }}</a></li>
-                                @if (Route::has('register'))
-                                    <li><a href="{{ route('register') }}" class="nav-link text-white-50 py-1">➕ {{ __('Register New User') }}</a></li>
-                                @endif
+                                <li><a href="{{ route('users.index') }}" class="nav-link {{ request()->routeIs('users.index') ? 'text-warning fw-bold' : 'text-white-50' }} py-1">📋 {{ __('View User') }}</a></li>
+                                <li><a href="{{ route('users.create') }}" class="nav-link {{ request()->routeIs('users.create') ? 'text-warning fw-bold' : 'text-white-50' }} py-1">➕ {{ __('Register New User') }}</a></li>
                             </ul>
                         </div>
                     </li>

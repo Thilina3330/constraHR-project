@@ -22,7 +22,17 @@ class User extends Authenticatable
         'name',
         'email',
         'password',
+        'phone',
+        'site_id',
+        'nic',
+        'job_role',
+        'joined_date',
     ];
+
+    public function site()
+    {
+        return $this->belongsTo(Site::class, 'site_id', 'Site_id');
+    }
 
     /**
      * The attributes that should be hidden for serialization.

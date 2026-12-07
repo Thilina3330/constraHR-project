@@ -41,6 +41,9 @@ Route::middleware(['auth'])->group(function () {
 
      //--user management routes --//
     Route::get('/view_user', [Usercontroller::class, 'index'])->name('users.index');
+    Route::get('/create_user', [Usercontroller::class, 'create'])->name('users.create');
+    Route::post('/store_user', [Usercontroller::class, 'store'])->name('users.store');
+    Route::delete('/delete_user/{id}', [Usercontroller::class, 'destroy'])->name('users.destroy');
 
     //--Attendence controller routes --//
     Route::get('/attendance', [App\Http\Controllers\AttendanceController::class, 'index'])->name('attendance.index');
