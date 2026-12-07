@@ -90,6 +90,20 @@
                         </div>
                     </li>
 
+                    <!-- Topic 5: Daily Progress (Dropdown) -->
+                    <li class="nav-item mb-1">
+                        <a class="nav-link text-white d-flex justify-content-between align-items-center {{ request()->is('progress*') ? 'bg-warning text-dark fw-bold' : '' }}" data-bs-toggle="collapse" href="#progressMenu" role="button" aria-expanded="{{ request()->is('progress*') ? 'true' : 'false' }}">
+                            <span>📈 {{ __('Daily Progress') }}</span>
+                            <small>▼</small>
+                        </a>
+                        <div class="collapse {{ request()->is('progress*') ? 'show' : '' }}" id="progressMenu">
+                            <ul class="btn-toggle-nav list-unstyled fw-normal pb-1 small ps-3 mt-1">
+                                <li><a href="{{ route('progress.index') }}" class="nav-link {{ request()->routeIs('progress.index') ? 'text-warning fw-bold' : 'text-white-50' }} py-1">📋 {{ __('View Progress') }}</a></li>
+                                <li><a href="{{ route('progress.create') }}" class="nav-link {{ request()->routeIs('progress.create') ? 'text-warning fw-bold' : 'text-white-50' }} py-1">➕ {{ __('Update Progress') }}</a></li>
+                            </ul>
+                        </div>
+                    </li>
+
                 </ul>
 
                 <!-- Sidebar Bottom: Need Help Box & User Dropdown -->
