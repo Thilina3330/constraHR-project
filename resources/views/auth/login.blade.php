@@ -1,12 +1,29 @@
 @extends('layouts.app')
 
 @section('content')
+<style>
+    .card-header {
+        background-color: #082544;
+        color: white;
+    }
+
+    .logo_1 {
+        text-align: center;
+        margin-top: 15px;
+    }
+</style>
 
 <div class="container">
     <div class="row justify-content-center">
         <div class="col-md-8">
             <div class="card">
                 <div class="card-header">{{ __('Login') }}</div>
+
+                <div class="logo_1">
+                    <img src="{{ asset('images/logo_1.png') }}" alt="Logo" class="img-fluid" style="max-height: 140px;">
+                </div>
+
+                <h1 class="text-center mt-2">Welcome to ConstraHR</h1>
 
                 <div class="card-body">
                     <form method="POST" action="{{ route('login') }}">
@@ -53,18 +70,27 @@
                         </div>
 
                         <div class="row mb-0">
-                            <div class="col-md-8 offset-md-4">
-                                <button type="submit" class="btn btn-primary">
+                            <div class="col-md-6 offset-md-4 text-center">
+                                <button type="submit" class="btn btn-primary" style="background-color:#F59A00; border-color:#F59A00;">
                                     {{ __('Login') }}
                                 </button>
 
                                 @if (Route::has('password.request'))
-                                    <a class="btn btn-link" href="{{ route('password.request') }}">
-                                        {{ __('Forgot Your Password?') }}
-                                    </a>
+                                    <div>
+                                        <a class="btn btn-link" href="{{ route('password.request') }}">
+                                            {{ __('Forgot Your Password?') }}
+                                        </a>
+                                    </div>
                                 @endif
                             </div>
                         </div>
+
+                        @if (Route::has('register'))
+                            <div class="text-center mt-3">
+                                <span class="text-muted">Don't have an account?</span>
+                                <a href="{{ route('register') }}" class="text-decoration-none fw-bold" style="color: #0c0fbb;">Register here</a>
+                            </div>
+                        @endif
                     </form>
                 </div>
             </div>

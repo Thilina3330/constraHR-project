@@ -9,9 +9,8 @@
     }
 
     .logo_1{
-        height: inherit;
-        width: 5px;
-        align:center;
+        text-align: center;
+        margin-top: 15px;
     }
 </style>
 
@@ -24,10 +23,10 @@
                 <div class="card-header" >{{ __('Sign Up') }}</div>
 
             <div class='logo_1'>
-                <img src="{{asset('images/logo_1.png')}}" alt="Logo">
+                <img src="{{asset('images/logo_1.png')}}" alt="Logo" class="img-fluid" style="max-height: 140px;">
             </div>
                
-               <center><H1>Welcome to ConstraHR</H1></center> 
+               <h1 class="text-center mt-2">Welcome to ConstraHR</h1> 
 
 
                 <div class="card-body">
