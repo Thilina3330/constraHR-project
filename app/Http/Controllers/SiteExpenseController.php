@@ -23,6 +23,15 @@ class SiteExpenseController extends Controller
         return view('expenses.index', compact('recentExpenses', 'totalExpenses', 'sitesWithExpenses'));
     }
 
+    /**
+     * Show the form to add a new site expense with optional bill photo.
+     */
+    public function create()
+    {
+        $sites = Site::all();
+        return view('expenses.create', compact('sites'));
+    }
+
     // අලුත් Expense එකක් Save කිරීම
     public function store(Request $request)
     {
@@ -31,11 +40,18 @@ class SiteExpenseController extends Controller
             'expense_date' => 'required|date',
             'category' => 'required|string',
             'amount' => 'required|numeric|min:0',
-            'description' => 'nullable|string',
+            'description' => 'nullable|string|max:255',
+            'bill_photo' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:5120',
         ]);
 
-        SiteExpense::create($request->all());
+        $data = $request->only(['site_id', 'expense_date', 'category', 'amount', 'description']);
 
-        return redirect()->back()->with('success', 'Expense recorded successfully!');
+        if ($request->hasFile('bill_photo')) {
+            $data['bill_photo'] = $request->file('bill_photo')->store('expense_bills', 'public');
+        }
+
+        SiteExpense::create($data);
+
+        return redirect()->route('expenses.index')->with('success', 'Expense recorded successfully!');
     }
 }

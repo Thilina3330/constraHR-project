@@ -32,6 +32,7 @@ Route::middleware(['auth'])->group(function () {
 
     // ---  Expenses Routes ---
     Route::get('/expenses', [SiteExpenseController::class, 'index'])->name('expenses.index');
+    Route::get('/expenses/create', [SiteExpenseController::class, 'create'])->name('expenses.create');
     Route::post('/expenses/store', [SiteExpenseController::class, 'store'])->name('expenses.store');
 
     // ---  Employee Management Routes ---

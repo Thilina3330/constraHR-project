@@ -12,6 +12,7 @@ class SiteExpense extends Model
         'category',
         'amount',
         'description',
+        'bill_photo',
     ];
 
     // Expense එක අයිති Site එක ලබා ගැනීම

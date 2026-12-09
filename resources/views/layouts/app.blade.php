@@ -53,11 +53,18 @@
                         </div>
                     </li>
 
-                    <!-- Topic 2: Site Expenses -->
+                    <!-- Topic 2: Site Expenses (Dropdown) -->
                     <li class="nav-item mb-1">
-                        <a href="{{ route('expenses.index') }}" class="nav-link text-white {{ request()->is('*expense*') ? 'active bg-warning text-dark fw-bold' : '' }}">
-                            💰 {{ __('Site Expenses') }}
+                        <a class="nav-link text-white d-flex justify-content-between align-items-center {{ request()->is('expenses*') ? 'bg-warning text-dark fw-bold' : '' }}" data-bs-toggle="collapse" href="#expenseMenu" role="button" aria-expanded="{{ request()->is('expenses*') ? 'true' : 'false' }}">
+                            <span>💰 {{ __('Site Expenses') }}</span>
+                            <small>▼</small>
                         </a>
+                        <div class="collapse {{ request()->is('expenses*') ? 'show' : '' }}" id="expenseMenu">
+                            <ul class="btn-toggle-nav list-unstyled fw-normal pb-1 small ps-3 mt-1">
+                                <li><a href="{{ route('expenses.index') }}" class="nav-link {{ request()->routeIs('expenses.index') ? 'text-warning fw-bold' : 'text-white-50' }} py-1">📋 {{ __('View Expenses') }}</a></li>
+                                <li><a href="{{ route('expenses.create') }}" class="nav-link {{ request()->routeIs('expenses.create') ? 'text-warning fw-bold' : 'text-white-50' }} py-1">➕ {{ __('Add Expense') }}</a></li>
+                            </ul>
+                        </div>
                     </li>
 
                     <!-- Topic 3: Employee Management -->
