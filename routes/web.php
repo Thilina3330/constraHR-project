@@ -8,6 +8,7 @@ use App\Http\Controllers\EmployeeController;
 use App\Http\Controllers\Usercontroller;
 use App\Http\Controllers\Attendencecontroller;
 use App\Http\Controllers\ProgressController;
+use App\Http\Controllers\LeaveController;
 
 // Landing Page
 Route::get('/', function () {
@@ -53,6 +54,12 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/progress', [ProgressController::class, 'index'])->name('progress.index');
     Route::get('/progress/create', [ProgressController::class, 'create'])->name('progress.create');
     Route::post('/progress', [ProgressController::class, 'store'])->name('progress.store');
+
+    // --- Leave Management Routes ---
+    Route::get('/leaves', [LeaveController::class, 'index'])->name('leaves.index');
+    Route::get('/leaves/create', [LeaveController::class, 'create'])->name('leaves.create');
+    Route::post('/leaves', [LeaveController::class, 'store'])->name('leaves.store');
+    Route::post('/leaves/{id}/status', [LeaveController::class, 'updateStatus'])->name('leaves.status');
 
 });
 

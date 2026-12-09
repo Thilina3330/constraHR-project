@@ -102,6 +102,20 @@
                         </div>
                     </li>
 
+                    <!-- Topic 6: Leave Management (Dropdown) -->
+                    <li class="nav-item mb-1">
+                        <a class="nav-link text-white d-flex justify-content-between align-items-center {{ request()->is('leaves*') ? 'bg-warning text-dark fw-bold' : '' }}" data-bs-toggle="collapse" href="#leaveMenu" role="button" aria-expanded="{{ request()->is('leaves*') ? 'true' : 'false' }}">
+                            <span>🗓️ {{ __('Leave Management') }}</span>
+                            <small>▼</small>
+                        </a>
+                        <div class="collapse {{ request()->is('leaves*') ? 'show' : '' }}" id="leaveMenu">
+                            <ul class="btn-toggle-nav list-unstyled fw-normal pb-1 small ps-3 mt-1">
+                                <li><a href="{{ route('leaves.index') }}" class="nav-link {{ request()->routeIs('leaves.index') ? 'text-warning fw-bold' : 'text-white-50' }} py-1">📋 {{ __('View Leaves') }}</a></li>
+                                <li><a href="{{ route('leaves.create') }}" class="nav-link {{ request()->routeIs('leaves.create') ? 'text-warning fw-bold' : 'text-white-50' }} py-1">➕ {{ __('Add Leave') }}</a></li>
+                            </ul>
+                        </div>
+                    </li>
+
                 </ul>
 
                 <!-- Sidebar Bottom: Need Help Box & User Dropdown -->
