@@ -72,6 +72,14 @@
                         <a class="nav-link text-white d-flex justify-content-between align-items-center" data-bs-toggle="collapse" href="#empMenu" role="button" aria-expanded="false">
                             <span>👷 {{ __('Employee Management') }}</span>
                             <small>▼</small>
+                                                
+                            
+                            <!-- Topic: QR Attendance -->
+                    <li class="nav-item mb-1">
+                        <a href="{{ route('attendance.index') }}" class="nav-link text-white {{ request()->is('attendance*') ? 'active bg-warning text-dark fw-bold' : '' }}">
+                            📱 {{ __('QR Attendance') }}
+                        </a>
+                    </li>
                         </a>
                  <div class="collapse {{ request()->routeIs('employee.*') ? 'show' : '' }}" id="empMenu">
                          <ul class="btn-toggle-nav list-unstyled fw-normal pb-1 small ps-3 mt-1">

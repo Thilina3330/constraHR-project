@@ -6,7 +6,7 @@ use App\Http\Controllers\SiteController;
 use App\Http\Controllers\SiteExpenseController;
 use App\Http\Controllers\EmployeeController;
 use App\Http\Controllers\Usercontroller;
-use App\Http\Controllers\Attendencecontroller;
+use App\Http\Controllers\AttendanceController;
 use App\Http\Controllers\ProgressController;
 use App\Http\Controllers\LeaveController;
 
@@ -61,6 +61,10 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/leaves/create', [LeaveController::class, 'create'])->name('leaves.create');
     Route::post('/leaves', [LeaveController::class, 'store'])->name('leaves.store');
     Route::post('/leaves/{id}/status', [LeaveController::class, 'updateStatus'])->name('leaves.status');
+
+        //--Attendance controller routes --//
+    Route::get('/attendance', [AttendanceController::class, 'index'])->name('attendance.index');
+    Route::post('/attendance/scan', [AttendanceController::class, 'scan'])->name('attendance.scan');
 
 });
 
