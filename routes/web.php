@@ -66,6 +66,7 @@ Route::middleware(['auth'])->group(function () {
 
         //--Attendance controller routes --//
     Route::get('/attendance', [AttendanceController::class, 'index'])->name('attendance.index');
+    Route::get('/attendance/scanner', [AttendanceController::class, 'scanner'])->name('attendance.scanner');
     Route::post('/attendance/scan', [AttendanceController::class, 'scan'])->name('attendance.scan');
 
     // --- Payroll & Paysheet Routes ---

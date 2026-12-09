@@ -45,6 +45,15 @@ class AttendanceController extends Controller
         return view('Attendence.attendance', compact('presentCount', 'absentCount', 'lateCount', 'records'));
     }
 
+    public function scanner()
+    {
+        $today = Carbon::today()->toDateString();
+        $presentCount = DB::table('attendances')->whereDate('date', $today)->where('status', 'present')->count();
+        $lateCount = DB::table('attendances')->whereDate('date', $today)->where('status', 'late')->count();
+
+        return view('Attendence.scanner', compact('presentCount', 'lateCount'));
+    }
+
     public function scan(Request $request)
     {
         $request->validate([
