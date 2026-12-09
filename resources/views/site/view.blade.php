@@ -11,6 +11,13 @@
         <a href="{{ route('site.create') }}" class="btn text-white fw-bold px-4" style="background-color: #F59E0B;">+ Add New Site</a>
     </div>
 
+    @if (session('success'))
+        <div class="alert alert-success alert-dismissible fade show mb-4">
+            {{ session('success') }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    @endif
+
     <!-- Site Cards List -->
     <div class="d-flex flex-column gap-3 mb-5">
         @forelse($sites as $site)
@@ -18,7 +25,7 @@
                 <div class="d-flex justify-content-between align-items-center mb-2">
                     <div>
                         <h5 class="fw-bold mb-1">{{ $site->Site_name ?? $site->site_name }}</h5>
-                        <small class="text-muted">Site ID: #S-{{ str_pad($site->Site_id, 3, '0', STR_PAD_LEFT) }} | 24 workers</small>
+                        <small class="text-muted">Site ID: #S-{{ str_pad($site->Site_id, 3, '0', STR_PAD_LEFT) }} | {{ $site->employees_count }} workers</small>
                     </div>
                     <a href="{{ route('site.show', $site->Site_id) }}" class="btn btn-sm btn-dark px-4 fw-semibold">View</a>
                 </div>

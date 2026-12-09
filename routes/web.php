@@ -29,6 +29,8 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/create-site', [SiteController::class, 'index'])->name('site.create');
     Route::post('/store_site', [SiteController::class, 'store'])->name('site.store');
     Route::get('/site-details/{id}', [SiteController::class, 'show'])->name('site.show');
+    Route::post('/site/{id}/tasks', [SiteController::class, 'storeTask'])->name('site.tasks.store');
+    Route::post('/site-tasks/{taskId}/status', [SiteController::class, 'updateTaskStatus'])->name('site.tasks.status');
 
     // ---  Expenses Routes ---
     Route::get('/expenses', [SiteExpenseController::class, 'index'])->name('expenses.index');

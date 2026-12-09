@@ -15,32 +15,34 @@ class Site extends Model
         'end_date',
         'location',
         'budget',
+        'progress',
         'site_engineer_id',
     ];
 
-   
     public function tasks()
     {
         return $this->hasMany(SiteTask::class, 'site_id', 'Site_id');
     }
 
-    
     public function expenses()
     {
         return $this->hasMany(SiteExpense::class, 'site_id', 'Site_id');
     }
 
-    
-    public function getProgressPercentageAttribute()
-    {
-        $total = $this->tasks()->count();
-        if ($total == 0) return 0;
-        
-        $completed = $this->tasks()->where('status', 'completed')->count();
-        return round(($completed / $total) * 100);
-    }
-        public function employees()
+    public function employees()
     {
         return $this->hasMany(Employee::class, 'site_id', 'Site_id');
+    }
+
+   
+    public function getProgressPercentageAttribute()
+    {
+        $total = $this->tasks->count();
+        if ($total > 0) {
+            $completed = $this->tasks->where('status', 'completed')->count();
+            return (int) round(($completed / $total) * 100);
+        }
+
+        return (int) ($this->progress ?? 0);
     }
 }
