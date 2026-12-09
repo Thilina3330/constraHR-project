@@ -87,6 +87,13 @@
                             💰 {{ __('Pay Roll') }}
                         </a>
                     </li>
+
+                    <!-- Reports -->
+                    <li class="nav-item mb-1">
+                        <a href="{{ route('reports.index') }}" class="nav-link text-white {{ request()->is('reports*') ? 'active bg-warning text-dark fw-bold' : '' }}">
+                            📈 {{ __('Reports') }}
+                        </a>
+                    </li>
                         </a>
                  <div class="collapse {{ request()->routeIs('employee.*') ? 'show' : '' }}" id="empMenu">
                          <ul class="btn-toggle-nav list-unstyled fw-normal pb-1 small ps-3 mt-1">

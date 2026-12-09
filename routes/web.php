@@ -75,6 +75,9 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/payroll/{id}/paysheet', [App\Http\Controllers\PayrollController::class, 'paysheet'])->name('payroll.paysheet');
     Route::patch('/payroll/{id}/pay', [App\Http\Controllers\PayrollController::class, 'markAsPaid'])->name('payroll.pay');
 
+    // --- Reports ---
+    Route::get('/reports', [App\Http\Controllers\ReportController::class, 'index'])->name('reports.index');
+
 });
 
 
