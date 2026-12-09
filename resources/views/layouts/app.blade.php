@@ -80,6 +80,13 @@
                             📱 {{ __('QR Attendance') }}
                         </a>
                     </li>
+
+                    <!-- Pay Roll -->
+                    <li class="nav-item mb-1">
+                        <a href="{{ route('payroll.index') }}" class="nav-link text-white {{ request()->is('payroll*') ? 'active bg-warning text-dark fw-bold' : '' }}">
+                            💰 {{ __('Pay Roll') }}
+                        </a>
+                    </li>
                         </a>
                  <div class="collapse {{ request()->routeIs('employee.*') ? 'show' : '' }}" id="empMenu">
                          <ul class="btn-toggle-nav list-unstyled fw-normal pb-1 small ps-3 mt-1">

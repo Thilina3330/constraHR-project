@@ -68,6 +68,12 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/attendance', [AttendanceController::class, 'index'])->name('attendance.index');
     Route::post('/attendance/scan', [AttendanceController::class, 'scan'])->name('attendance.scan');
 
+    // --- Payroll & Paysheet Routes ---
+    Route::get('/payroll', [App\Http\Controllers\PayrollController::class, 'index'])->name('payroll.index');
+    Route::post('/payroll/generate', [App\Http\Controllers\PayrollController::class, 'generate'])->name('payroll.generate');
+    Route::get('/payroll/{id}/paysheet', [App\Http\Controllers\PayrollController::class, 'paysheet'])->name('payroll.paysheet');
+    Route::patch('/payroll/{id}/pay', [App\Http\Controllers\PayrollController::class, 'markAsPaid'])->name('payroll.pay');
+
 });
 
 
