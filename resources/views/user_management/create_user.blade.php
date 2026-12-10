@@ -19,6 +19,22 @@
                     </div>
 
                     <div class="mb-3">
+                        <label for="email" class="form-label fw-semibold text-dark small mb-1">Email Address (for login)</label>
+                        <input id="email" type="email" name="email" class="form-control @error('email') is-invalid @enderror" value="{{ old('email') }}" placeholder="user@constrahr.com">
+                        @error('email')
+                            <div class="invalid-feedback">{{ $message }}</div>
+                        @enderror
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="password" class="form-label fw-semibold text-dark small mb-1">Password (optional for login)</label>
+                        <input id="password" type="password" name="password" class="form-control @error('password') is-invalid @enderror" placeholder="Minimum 8 characters">
+                        @error('password')
+                            <div class="invalid-feedback">{{ $message }}</div>
+                        @enderror
+                    </div>
+
+                    <div class="mb-3">
                         <label for="phone" class="form-label fw-semibold text-dark small mb-1">Phone Number</label>
                         <input id="phone" type="text" name="phone" class="form-control @error('phone') is-invalid @enderror" value="{{ old('phone') }}" placeholder="07X XXX XXXX" required>
                         @error('phone')
@@ -58,7 +74,6 @@
                             <option value="Project Manager" {{ old('job_role') == 'Project Manager' ? 'selected' : '' }}>Project Manager</option>
                             <option value="Quantity Surveyor" {{ old('job_role') == 'Quantity Surveyor' ? 'selected' : '' }}>Quantity Surveyor</option>
                             <option value="HR Officer" {{ old('job_role') == 'HR Officer' ? 'selected' : '' }}>HR Officer</option>
-                            <option value="Admin" {{ old('job_role') == 'Admin' ? 'selected' : '' }}>Admin</option>
                         </select>
                         @error('job_role')
                             <div class="invalid-feedback">{{ $message }}</div>

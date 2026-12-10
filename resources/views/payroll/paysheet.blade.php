@@ -85,8 +85,19 @@
         </div>
     </div>
 
-    <div class="text-center d-print-none">
-        <button onclick="window.print()" class="btn btn-warning text-dark fw-semibold px-4">Print / Download</button>
-    </div>
+    @if(Auth::user()->isAdmin())
+        <div class="text-center d-print-none">
+            <button onclick="window.print()" class="btn btn-warning text-dark fw-semibold px-4">Print / Download</button>
+        </div>
+    @else
+        <style>
+            @media print {
+                body { display: none !important; }
+            }
+        </style>
+        <div class="text-center d-print-none">
+            <span class="badge bg-secondary px-3 py-2">View Only (Printing is restricted to Admin)</span>
+        </div>
+    @endif
 </div>
 @endsection

@@ -25,13 +25,44 @@ class User extends Authenticatable
         'phone',
         'site_id',
         'nic',
+        'role',
         'job_role',
         'joined_date',
+        'status',
     ];
 
     public function site()
     {
         return $this->belongsTo(Site::class, 'site_id', 'Site_id');
+    }
+
+    /**
+     * Normalized role label for display and checks.
+     */
+    public function roleName(): string
+    {
+        return $this->job_role ?: $this->role ?: 'User';
+    }
+
+    /**
+     * Only the configured Admin email with Admin role holds full Admin access.
+     */
+    public function isAdmin(): bool
+    {
+        $adminEmail = strtolower(trim((string) config('app.admin_email')));
+        $userRole = strtolower(trim((string) ($this->job_role ?: $this->role)));
+
+        return $adminEmail !== ''
+            && strtolower(trim((string) $this->email)) === $adminEmail
+            && $userRole === 'admin';
+    }
+
+    /**
+     * Non-admin users require explicit Admin approval before accessing the system.
+     */
+    public function isApproved(): bool
+    {
+        return $this->isAdmin() || strtolower(trim((string) $this->status)) === 'approved';
     }
 
     /**

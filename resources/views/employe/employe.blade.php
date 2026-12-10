@@ -8,9 +8,11 @@
             <h4 class="fw-bold mb-0">👷 Employee Management</h4>
             <small class="text-muted">Manage construction site workers, roles, and QR identity badges</small>
         </div>
-        <a href="{{ route('employee.create') }}" class="btn text-white fw-bold px-4" style="background-color: #F59E0B;">
-            + Register New Employee
-        </a>
+        @if(Auth::user()->isAdmin())
+            <a href="{{ route('employee.create') }}" class="btn text-white fw-bold px-4" style="background-color: #F59E0B;">
+                + Register New Employee
+            </a>
+        @endif
     </div>
 
     @if (session('success'))
@@ -61,7 +63,9 @@
                             <tr>
                                 <td colspan="8" class="text-center py-5 text-muted">
                                     <p class="mb-2 fs-5">No employees registered yet.</p>
-                                    <a href="{{ route('employee.create') }}" class="btn btn-warning fw-semibold">+ Register First Employee</a>
+                                    @if(Auth::user()->isAdmin())
+                                        <a href="{{ route('employee.create') }}" class="btn btn-warning fw-semibold">+ Register First Employee</a>
+                                    @endif
                                 </td>
                             </tr>
                         @endforelse

@@ -40,6 +40,7 @@
                             <th>Assigned Site</th>
                             <th>NIC / Employee ID</th>
                             <th>Job Role</th>
+                            <th>Status</th>
                             <th>Joined Date</th>
                             <th class="text-center">Action</th>
                         </tr>
@@ -67,24 +68,58 @@
                                         <span class="text-muted">N/A</span>
                                     @endif
                                 </td>
+                                <td>
+                                    @php $userStatus = strtolower((string) $user->status); @endphp
+                                    @if ($user->isAdmin() || $userStatus === 'approved')
+                                        <span class="badge bg-success">Approved</span>
+                                    @elseif ($userStatus === 'rejected')
+                                        <span class="badge bg-danger">Rejected</span>
+                                    @else
+                                        <span class="badge bg-secondary">Pending</span>
+                                    @endif
+                                </td>
                                 <td>{{ $user->joined_date ?? ($user->created_at ? $user->created_at->format('Y-m-d') : 'N/A') }}</td>
                                 <td class="text-center">
-                                    @if (Auth::id() !== $user->id)
-                                        <form action="{{ route('users.destroy', $user->id) }}" method="POST" class="d-inline" onsubmit="return confirm('Are you sure you want to delete this user?');">
-                                            @csrf
-                                            @method('DELETE')
-                                            <button type="submit" class="btn btn-sm btn-outline-danger fw-semibold px-3">
-                                                Delete
-                                            </button>
-                                        </form>
+                                    @if ($user->isAdmin())
+                                        <span class="badge bg-dark">System Admin</span>
                                     @else
-                                        <span class="text-muted small">Active Session</span>
+                                        <div class="d-flex justify-content-center align-items-center gap-1 flex-wrap">
+                                            @if ($userStatus !== 'approved')
+                                                <form action="{{ route('users.approve', $user->id) }}" method="POST" class="d-inline-flex align-items-center gap-1">
+                                                    @csrf
+                                                    @if(isset($sites) && $sites->count() > 0 && !$user->site_id)
+                                                        <select name="site_id" class="form-select form-select-sm" style="width: 130px;">
+                                                            <option value="">Assign Site</option>
+                                                            @foreach ($sites as $site)
+                                                                <option value="{{ $site->Site_id }}">{{ $site->Site_name ?? $site->site_name }}</option>
+                                                            @endforeach
+                                                        </select>
+                                                    @endif
+                                                    <button type="submit" class="btn btn-sm btn-success fw-semibold px-2">Approve</button>
+                                                </form>
+                                            @endif
+                                            @if ($userStatus !== 'rejected')
+                                                <form action="{{ route('users.reject', $user->id) }}" method="POST" class="d-inline">
+                                                    @csrf
+                                                    <button type="submit" class="btn btn-sm btn-outline-warning text-dark fw-semibold px-2">Reject</button>
+                                                </form>
+                                            @endif
+                                            @if (Auth::id() !== $user->id)
+                                                <form action="{{ route('users.destroy', $user->id) }}" method="POST" class="d-inline" onsubmit="return confirm('Are you sure you want to delete this user?');">
+                                                    @csrf
+                                                    @method('DELETE')
+                                                    <button type="submit" class="btn btn-sm btn-outline-danger fw-semibold px-2">
+                                                        Delete
+                                                    </button>
+                                                </form>
+                                            @endif
+                                        </div>
                                     @endif
                                 </td>
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="8" class="text-center py-5 text-muted">
+                                <td colspan="9" class="text-center py-5 text-muted">
                                     <p class="mb-2 fs-5">No users found.</p>
                                     <a href="{{ route('users.create') }}" class="btn btn-warning fw-semibold">+ Add First User</a>
                                 </td>

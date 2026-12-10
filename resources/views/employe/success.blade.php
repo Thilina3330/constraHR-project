@@ -64,9 +64,11 @@
                     <a href="{{ route('employee.index') }}" class="btn text-white fw-semibold px-4" style="background-color: #F59E0B;">
                         View Employee
                     </a>
-                    <a href="{{ route('employee.create') }}" class="btn btn-outline-warning text-dark fw-semibold px-4">
-                        Register Another
-                    </a>
+                    @if(Auth::user()->isAdmin())
+                        <a href="{{ route('employee.create') }}" class="btn btn-outline-warning text-dark fw-semibold px-4">
+                            Register Another
+                        </a>
+                    @endif
                 </div>
             </div>
 

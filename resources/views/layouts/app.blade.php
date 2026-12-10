@@ -48,7 +48,9 @@
                         <div class="collapse {{ request()->is('*site*') ? 'show' : '' }}" id="siteMenu">
                             <ul class="btn-toggle-nav list-unstyled fw-normal pb-1 small ps-3 mt-1">
                                 <li><a href="{{ route('site.view') }}" class="nav-link {{ request()->is('view-site*') || request()->is('site-details*') ? 'text-warning fw-bold' : 'text-white-50' }} py-1">📋 {{ __('View Sites') }}</a></li>
-                                <li><a href="{{ route('site.create') }}" class="nav-link {{ request()->is('create-site*') ? 'text-warning fw-bold' : 'text-white-50' }} py-1">➕ {{ __('Create Site') }}</a></li>
+                                @if(Auth::check() && Auth::user()->isAdmin())
+                                    <li><a href="{{ route('site.create') }}" class="nav-link {{ request()->is('create-site*') ? 'text-warning fw-bold' : 'text-white-50' }} py-1">➕ {{ __('Create Site') }}</a></li>
+                                @endif
                             </ul>
                         </div>
                     </li>
@@ -72,9 +74,18 @@
                         <a class="nav-link text-white d-flex justify-content-between align-items-center" data-bs-toggle="collapse" href="#empMenu" role="button" aria-expanded="false">
                             <span>👷 {{ __('Employee Management') }}</span>
                             <small>▼</small>
-                                                
-                            
-                            <!-- Topic: QR Attendance -->
+                        </a>
+                        <div class="collapse {{ request()->routeIs('employee.*') ? 'show' : '' }}" id="empMenu">
+                            <ul class="btn-toggle-nav list-unstyled fw-normal pb-1 small ps-3 mt-1">
+                                <li><a href="{{ route('employee.index') }}" class="nav-link {{ request()->routeIs('employee.index') ? 'text-warning fw-bold' : 'text-white-50' }} py-1">👥 {{ __('View Employee') }}</a></li>
+                                @if(Auth::check() && Auth::user()->isAdmin())
+                                    <li><a href="{{ route('employee.create') }}" class="nav-link {{ request()->routeIs('employee.create') ? 'text-warning fw-bold' : 'text-white-50' }} py-1">➕ {{ __('Add Employee') }}</a></li>
+                                @endif
+                            </ul>
+                        </div>
+                    </li>
+
+                    <!-- Topic: QR Attendance -->
                     <li class="nav-item mb-1">
                         <a href="{{ route('attendance.index') }}" class="nav-link text-white {{ request()->is('attendance*') ? 'active bg-warning text-dark fw-bold' : '' }}">
                             📱 {{ __('QR Attendance') }}
@@ -88,19 +99,12 @@
                         </a>
                     </li>
 
+                    @if(Auth::check() && Auth::user()->isAdmin())
                     <!-- Reports -->
                     <li class="nav-item mb-1">
                         <a href="{{ route('reports.index') }}" class="nav-link text-white {{ request()->is('reports*') ? 'active bg-warning text-dark fw-bold' : '' }}">
                             📈 {{ __('Reports') }}
                         </a>
-                    </li>
-                        </a>
-                 <div class="collapse {{ request()->routeIs('employee.*') ? 'show' : '' }}" id="empMenu">
-                         <ul class="btn-toggle-nav list-unstyled fw-normal pb-1 small ps-3 mt-1">
-                             <li><a href="{{ route('employee.index') }}" class="nav-link {{ request()->routeIs('employee.index') ? 'text-warning fw-bold' : 'text-white-50' }} py-1">👥 {{ __('View Employee') }}</a></li>
-                            <li><a href="{{ route('employee.create') }}" class="nav-link {{ request()->routeIs('employee.create') ? 'text-warning fw-bold' : 'text-white-50' }} py-1">➕ {{ __('Add Employee') }}</a></li>
-                         </ul>
-                </div>
                     </li>
 
                     <!-- Topic 4: User Management -->
@@ -116,6 +120,7 @@
                             </ul>
                         </div>
                     </li>
+                    @endif
 
                     <!-- Topic 5: Daily Progress (Dropdown) -->
                     <li class="nav-item mb-1">
@@ -159,7 +164,7 @@
                 @auth
                     <div class="dropdown">
                         <a href="#" class="d-flex align-items-center text-white text-decoration-none dropdown-toggle" id="dropdownUser" data-bs-toggle="dropdown" aria-expanded="false">
-                            <span class="badge bg-warning text-dark me-2">Admin</span>
+                            <span class="badge bg-warning text-dark me-2">{{ Auth::user()->roleName() }}</span>
                             <strong>{{ Auth::user()->name }}</strong>
                         </a>
                         <ul class="dropdown-menu dropdown-menu-dark text-small shadow" aria-labelledby="dropdownUser">
@@ -208,7 +213,7 @@
                             @endif
                         @else
                             <li class="nav-item me-3 text-white">
-                                <span class="badge bg-warning text-dark me-1">Admin</span>
+                                <span class="badge bg-warning text-dark me-1">{{ Auth::user()->roleName() }}</span>
                                 <strong>{{ Auth::user()->name }}</strong>
                             </li>
                         @endguest

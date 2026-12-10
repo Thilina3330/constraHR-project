@@ -64,18 +64,22 @@
                                 </td>
                                 <td>
                                     @if($leave->status === 'pending')
-                                        <div class="d-flex gap-1">
-                                            <form action="{{ route('leaves.status', $leave->id) }}" method="POST">
-                                                @csrf
-                                                <input type="hidden" name="status" value="approved">
-                                                <button type="submit" class="btn btn-sm btn-success">Approve</button>
-                                            </form>
-                                            <form action="{{ route('leaves.status', $leave->id) }}" method="POST">
-                                                @csrf
-                                                <input type="hidden" name="status" value="rejected">
-                                                <button type="submit" class="btn btn-sm btn-outline-danger">Reject</button>
-                                            </form>
-                                        </div>
+                                        @if(Auth::user()->isAdmin())
+                                            <div class="d-flex gap-1">
+                                                <form action="{{ route('leaves.status', $leave->id) }}" method="POST">
+                                                    @csrf
+                                                    <input type="hidden" name="status" value="approved">
+                                                    <button type="submit" class="btn btn-sm btn-success">Approve</button>
+                                                </form>
+                                                <form action="{{ route('leaves.status', $leave->id) }}" method="POST">
+                                                    @csrf
+                                                    <input type="hidden" name="status" value="rejected">
+                                                    <button type="submit" class="btn btn-sm btn-outline-danger">Reject</button>
+                                                </form>
+                                            </div>
+                                        @else
+                                            <span class="text-muted small">Pending Admin Approval</span>
+                                        @endif
                                     @else
                                         <span class="text-muted small">Reviewed</span>
                                     @endif

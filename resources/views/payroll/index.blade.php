@@ -11,12 +11,14 @@
 
     <div class="d-flex justify-content-between align-items-center mb-4">
         <h4 class="fw-bold mb-0">Pay Roll</h4>
-        <form action="{{ route('payroll.generate') }}" method="POST" class="d-flex gap-2">
-            @csrf
-            <input type="hidden" name="month" value="{{ $month }}">
-            <input type="hidden" name="year" value="{{ $year }}">
-            <button type="submit" class="btn btn-warning text-dark fw-semibold">Generate Payroll</button>
-        </form>
+        @if(Auth::user()->isAdmin())
+            <form action="{{ route('payroll.generate') }}" method="POST" class="d-flex gap-2">
+                @csrf
+                <input type="hidden" name="month" value="{{ $month }}">
+                <input type="hidden" name="year" value="{{ $year }}">
+                <button type="submit" class="btn btn-warning text-dark fw-semibold">Generate Payroll</button>
+            </form>
+        @endif
     </div>
 
     <div class="card shadow-sm border-0 rounded-3">
@@ -47,7 +49,7 @@
                                 </td>
                                 <td class="text-end pe-4">
                                     <a href="{{ route('payroll.paysheet', $p->id) }}" class="btn btn-sm btn-outline-primary">Pay Sheet</a>
-                                    @if($p->status !== 'Paid')
+                                    @if($p->status !== 'Paid' && Auth::user()->isAdmin())
                                         <form action="{{ route('payroll.pay', $p->id) }}" method="POST" class="d-inline">
                                             @csrf @method('PATCH')
                                             <button type="submit" class="btn btn-sm btn-success">Mark Paid</button>

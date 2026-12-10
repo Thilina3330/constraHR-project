@@ -8,7 +8,9 @@
             <h4 class="fw-bold mb-0">My Construction Sites</h4>
             <small class="text-muted">Manage active construction projects and their progress</small>
         </div>
-        <a href="{{ route('site.create') }}" class="btn text-white fw-bold px-4" style="background-color: #F59E0B;">+ Add New Site</a>
+        @if(Auth::user()->isAdmin())
+            <a href="{{ route('site.create') }}" class="btn text-white fw-bold px-4" style="background-color: #F59E0B;">+ Add New Site</a>
+        @endif
     </div>
 
     @if (session('success'))

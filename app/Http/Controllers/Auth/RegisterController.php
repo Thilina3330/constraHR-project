@@ -4,7 +4,9 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use Illuminate\Auth\Events\Registered;
 use Illuminate\Foundation\Auth\RegistersUsers;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
 
@@ -49,7 +51,20 @@ class RegisterController extends Controller
     {
         return Validator::make($data, [
             'name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'string', 'email', 'max:255', 'unique:users'],
+            'email' => [
+                'required',
+                'string',
+                'email',
+                'max:255',
+                'unique:users',
+                function (string $attribute, mixed $value, \Closure $fail): void {
+                    if (strtolower(trim((string) $value)) === strtolower(trim((string) config('app.admin_email')))) {
+                        $fail('This email is reserved for the system Admin.');
+                    }
+                },
+            ],
+            'job_role' => ['required', 'in:Site Engineer,Site Supervisor'],
+            'phone' => ['nullable', 'string', 'max:20'],
             'password' => ['required', 'string', 'min:8', 'confirmed'],
         ]);
     }
@@ -64,7 +79,25 @@ class RegisterController extends Controller
         return User::create([
             'name' => $data['name'],
             'email' => $data['email'],
+            'phone' => $data['phone'] ?? null,
+            'role' => $data['job_role'],
+            'job_role' => $data['job_role'],
+            'joined_date' => now()->toDateString(),
+            'status' => 'pending',
             'password' => Hash::make($data['password']),
         ]);
+    }
+
+    /**
+     * Register a Site Engineer / Site Supervisor account and hold login until Admin approves.
+     */
+    public function register(Request $request)
+    {
+        $this->validator($request->all())->validate();
+
+        event(new Registered($this->create($request->all())));
+
+        return redirect()->route('login')
+            ->with('status', 'Registration successful! Please wait for Admin approval before logging in.');
     }
 }

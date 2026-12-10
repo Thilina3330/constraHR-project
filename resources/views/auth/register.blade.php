@@ -62,6 +62,38 @@
                         </div>
 
                         <div class="row mb-3">
+                            <label for="phone" class="col-md-4 col-form-label text-md-end">{{ __('Phone Number') }}</label>
+
+                            <div class="col-md-6">
+                                <input id="phone" type="text" class="form-control @error('phone') is-invalid @enderror" name="phone" value="{{ old('phone') }}" placeholder="07X XXX XXXX">
+
+                                @error('phone')
+                                    <span class="invalid-feedback" role="alert">
+                                        <strong>{{ $message }}</strong>
+                                    </span>
+                                @enderror
+                            </div>
+                        </div>
+
+                        <div class="row mb-3">
+                            <label for="job_role" class="col-md-4 col-form-label text-md-end">{{ __('Role') }}</label>
+
+                            <div class="col-md-6">
+                                <select id="job_role" name="job_role" class="form-select @error('job_role') is-invalid @enderror" required>
+                                    <option value="" disabled {{ old('job_role') ? '' : 'selected' }}>Select your role</option>
+                                    <option value="Site Engineer" {{ old('job_role') == 'Site Engineer' ? 'selected' : '' }}>Site Engineer</option>
+                                    <option value="Site Supervisor" {{ old('job_role') == 'Site Supervisor' ? 'selected' : '' }}>Site Supervisor</option>
+                                </select>
+
+                                @error('job_role')
+                                    <span class="invalid-feedback" role="alert">
+                                        <strong>{{ $message }}</strong>
+                                    </span>
+                                @enderror
+                            </div>
+                        </div>
+
+                        <div class="row mb-3">
                             <label for="password" class="col-md-4 col-form-label text-md-end">{{ __('Password') }}</label>
 
                             <div class="col-md-6">
