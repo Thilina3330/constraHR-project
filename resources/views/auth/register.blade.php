@@ -9,9 +9,8 @@
     }
 
     .logo_1{
-        height: inherit;
-        width: 5px;
-        align:center;
+        text-align: center;
+        margin-top: 15px;
     }
 </style>
 
@@ -24,10 +23,10 @@
                 <div class="card-header" >{{ __('Sign Up') }}</div>
 
             <div class='logo_1'>
-                <img src="{{asset('images/logo_1.png')}}" alt="Logo">
+                <img src="{{asset('images/logo_1.png')}}" alt="Logo" class="img-fluid" style="max-height: 140px;">
             </div>
                
-               <center><H1>Welcome to ConstraHR</H1></center> 
+               <h1 class="text-center mt-2">Welcome to ConstraHR</h1> 
 
 
                 <div class="card-body">
@@ -55,6 +54,38 @@
                                 <input id="email" type="email" class="form-control @error('email') is-invalid @enderror" name="email" value="{{ old('email') }}" required autocomplete="email">
 
                                 @error('email')
+                                    <span class="invalid-feedback" role="alert">
+                                        <strong>{{ $message }}</strong>
+                                    </span>
+                                @enderror
+                            </div>
+                        </div>
+
+                        <div class="row mb-3">
+                            <label for="phone" class="col-md-4 col-form-label text-md-end">{{ __('Phone Number') }}</label>
+
+                            <div class="col-md-6">
+                                <input id="phone" type="text" class="form-control @error('phone') is-invalid @enderror" name="phone" value="{{ old('phone') }}" placeholder="07X XXX XXXX">
+
+                                @error('phone')
+                                    <span class="invalid-feedback" role="alert">
+                                        <strong>{{ $message }}</strong>
+                                    </span>
+                                @enderror
+                            </div>
+                        </div>
+
+                        <div class="row mb-3">
+                            <label for="job_role" class="col-md-4 col-form-label text-md-end">{{ __('Role') }}</label>
+
+                            <div class="col-md-6">
+                                <select id="job_role" name="job_role" class="form-select @error('job_role') is-invalid @enderror" required>
+                                    <option value="" disabled {{ old('job_role') ? '' : 'selected' }}>Select your role</option>
+                                    <option value="Site Engineer" {{ old('job_role') == 'Site Engineer' ? 'selected' : '' }}>Site Engineer</option>
+                                    <option value="Site Supervisor" {{ old('job_role') == 'Site Supervisor' ? 'selected' : '' }}>Site Supervisor</option>
+                                </select>
+
+                                @error('job_role')
                                     <span class="invalid-feedback" role="alert">
                                         <strong>{{ $message }}</strong>
                                     </span>
