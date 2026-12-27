@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Carbon\Carbon;
 
@@ -16,21 +17,27 @@ class AttendanceController extends Controller
     public function index()
     {
         $today = Carbon::today()->toDateString();
-        $totalWorkers = DB::table('employees')->count();
+        $user = Auth::user();
+        $isAdmin = $user && $user->isAdmin();
+        $assignedSiteIds = $isAdmin ? [] : ($user ? $user->assignedSiteIds() : []);
 
-        $presentCount = DB::table('attendances')
-            ->whereDate('date', $today)
-            ->where('status', 'present')
-            ->count();
+        $workersQuery = DB::table('employees');
+        if (!$isAdmin) {
+            $workersQuery->whereIn('site_id', $assignedSiteIds);
+        }
+        $totalWorkers = $workersQuery->count();
 
-        $lateCount = DB::table('attendances')
-            ->whereDate('date', $today)
-            ->where('status', 'late')
-            ->count();
+        $presentQuery = DB::table('attendances')
+            ->join('employees', 'attendances.employee_id', '=', 'employees.id')
+            ->whereDate('attendances.date', $today)
+            ->where('attendances.status', 'present');
 
-        $absentCount = max(0, $totalWorkers - ($presentCount + $lateCount));
+        $lateQuery = DB::table('attendances')
+            ->join('employees', 'attendances.employee_id', '=', 'employees.id')
+            ->whereDate('attendances.date', $today)
+            ->where('attendances.status', 'late');
 
-        $records = DB::table('attendances')
+        $recordsQuery = DB::table('attendances')
             ->join('employees', 'attendances.employee_id', '=', 'employees.id')
             ->select(
                 'attendances.*',
@@ -39,8 +46,18 @@ class AttendanceController extends Controller
                 'employees.designation'
             )
             ->whereDate('attendances.date', $today)
-            ->orderByDesc('attendances.updated_at')
-            ->get();
+            ->orderByDesc('attendances.updated_at');
+
+        if (!$isAdmin) {
+            $presentQuery->whereIn('employees.site_id', $assignedSiteIds);
+            $lateQuery->whereIn('employees.site_id', $assignedSiteIds);
+            $recordsQuery->whereIn('employees.site_id', $assignedSiteIds);
+        }
+
+        $presentCount = $presentQuery->count();
+        $lateCount = $lateQuery->count();
+        $absentCount = max(0, $totalWorkers - ($presentCount + $lateCount));
+        $records = $recordsQuery->get();
 
         return view('Attendence.attendance', compact('presentCount', 'absentCount', 'lateCount', 'records'));
     }
@@ -48,8 +65,27 @@ class AttendanceController extends Controller
     public function scanner()
     {
         $today = Carbon::today()->toDateString();
-        $presentCount = DB::table('attendances')->whereDate('date', $today)->where('status', 'present')->count();
-        $lateCount = DB::table('attendances')->whereDate('date', $today)->where('status', 'late')->count();
+        $user = Auth::user();
+        $isAdmin = $user && $user->isAdmin();
+        $assignedSiteIds = $isAdmin ? [] : ($user ? $user->assignedSiteIds() : []);
+
+        $presentQuery = DB::table('attendances')
+            ->join('employees', 'attendances.employee_id', '=', 'employees.id')
+            ->whereDate('attendances.date', $today)
+            ->where('attendances.status', 'present');
+
+        $lateQuery = DB::table('attendances')
+            ->join('employees', 'attendances.employee_id', '=', 'employees.id')
+            ->whereDate('attendances.date', $today)
+            ->where('attendances.status', 'late');
+
+        if (!$isAdmin) {
+            $presentQuery->whereIn('employees.site_id', $assignedSiteIds);
+            $lateQuery->whereIn('employees.site_id', $assignedSiteIds);
+        }
+
+        $presentCount = $presentQuery->count();
+        $lateCount = $lateQuery->count();
 
         return view('Attendence.scanner', compact('presentCount', 'lateCount'));
     }
@@ -70,6 +106,10 @@ class AttendanceController extends Controller
 
         if (!$employee) {
             return redirect()->back()->with('error', 'Invalid QR code. Worker not found.');
+        }
+
+        if (!Auth::user()->canAccessSite($employee->site_id)) {
+            return redirect()->back()->with('error', 'This worker is not assigned to your site.');
         }
 
         $today = Carbon::today()->toDateString();

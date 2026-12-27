@@ -49,6 +49,9 @@ class RegisterController extends Controller
      */
     protected function validator(array $data)
     {
+        $data['phone'] = trim((string) ($data['phone'] ?? ''));
+        $data['nic'] = strtoupper(trim((string) ($data['nic'] ?? '')));
+
         return Validator::make($data, [
             'name' => ['required', 'string', 'max:255'],
             'email' => [
@@ -64,8 +67,14 @@ class RegisterController extends Controller
                 },
             ],
             'job_role' => ['required', 'in:Site Engineer,Site Supervisor'],
-            'phone' => ['nullable', 'string', 'max:20'],
+            'phone' => ['required', 'string', 'max:20', 'regex:/^(?:0\d{2}[\s-]?\d{3}[\s-]?\d{4}|\+94[\s-]?\d{2}[\s-]?\d{3}[\s-]?\d{4})$/'],
+            'nic' => ['required', 'string', 'max:20', 'regex:/^(?:\d{9}[vVxX]|\d{12})$/'],
             'password' => ['required', 'string', 'min:8', 'confirmed'],
+        ], [
+            'phone.required' => 'Phone number is required.',
+            'phone.regex' => 'Enter a valid 10-digit phone number (e.g. 0771234567 or 077 123 4567).',
+            'nic.required' => 'NIC number is required.',
+            'nic.regex' => 'Enter a valid NIC number (9 digits + V/X or 12 digits).',
         ]);
     }
 
@@ -79,7 +88,8 @@ class RegisterController extends Controller
         return User::create([
             'name' => $data['name'],
             'email' => $data['email'],
-            'phone' => $data['phone'] ?? null,
+            'phone' => trim((string) $data['phone']),
+            'nic' => strtoupper(trim((string) $data['nic'])),
             'role' => $data['job_role'],
             'job_role' => $data['job_role'],
             'joined_date' => now()->toDateString(),

@@ -7,6 +7,7 @@ use App\Models\Employee;
 use App\Models\Payroll;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 
 class PayrollController extends Controller
 {
@@ -14,11 +15,18 @@ class PayrollController extends Controller
     {
         $month = $request->get('month', now()->month);
         $year = $request->get('year', now()->year);
+        $user = Auth::user();
 
-        $payrolls = Payroll::with('employee.site')
+        $payrollsQuery = Payroll::with('employee.site')
             ->where('month', $month)
-            ->where('year', $year)
-            ->get();
+            ->where('year', $year);
+
+        if ($user && !$user->isAdmin()) {
+            $assignedSiteIds = $user->assignedSiteIds();
+            $payrollsQuery->whereHas('employee', fn ($query) => $query->whereIn('site_id', $assignedSiteIds));
+        }
+
+        $payrolls = $payrollsQuery->get();
 
         return view('payroll.index', compact('payrolls', 'month', 'year'));
     }
@@ -62,6 +70,10 @@ class PayrollController extends Controller
     public function paysheet($id)
     {
         $payroll = Payroll::with('employee.site')->findOrFail($id);
+        if (!Auth::user()->canAccessSite($payroll->employee?->site_id)) {
+            abort(403, 'Unauthorized access to this paysheet.');
+        }
+
         return view('payroll.paysheet', compact('payroll'));
     }
 

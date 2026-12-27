@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Carbon\Carbon;
 
@@ -16,12 +17,18 @@ class ProgressController extends Controller
     // Page 1: Daily Progress Table View
     public function index()
     {
-        $updates = DB::table('site_progress')
+        $user = Auth::user();
+        $query = DB::table('site_progress')
             ->join('sites', 'site_progress.site_id', '=', 'sites.Site_id')
             ->select('site_progress.*', 'sites.Site_name as site_name')
             ->orderByDesc('site_progress.date')
-            ->orderByDesc('site_progress.created_at')
-            ->get();
+            ->orderByDesc('site_progress.created_at');
+
+        if ($user && !$user->isAdmin()) {
+            $query->whereIn('site_progress.site_id', $user->assignedSiteIds());
+        }
+
+        $updates = $query->get();
 
         return view('progress.index', compact('updates'));
     }
@@ -29,7 +36,12 @@ class ProgressController extends Controller
     // Page 2: Daily Progress Update Form
     public function create()
     {
-        $sites = DB::table('sites')->get();
+        $user = Auth::user();
+        $sitesQuery = DB::table('sites');
+        if ($user && !$user->isAdmin()) {
+            $sitesQuery->whereIn('Site_id', $user->assignedSiteIds());
+        }
+        $sites = $sitesQuery->get();
 
         return view('progress.create', compact('sites'));
     }
@@ -44,6 +56,10 @@ class ProgressController extends Controller
             'issues' => 'nullable|string',
             'workers_present' => 'nullable|integer|min:0',
         ]);
+
+        if (!Auth::user()->canAccessSite($request->site_id)) {
+            abort(403, 'Unauthorized access to this site.');
+        }
 
         $now = Carbon::now();
 

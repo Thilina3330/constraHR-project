@@ -19,6 +19,7 @@ class User extends Authenticatable
      * @var list<string>
      */
     protected $fillable = [
+        'user_id',
         'name',
         'email',
         'password',
@@ -30,6 +31,21 @@ class User extends Authenticatable
         'joined_date',
         'status',
     ];
+
+    protected static function booted(): void
+    {
+        static::created(function (User $user): void {
+            if (empty($user->user_id)) {
+                $user->user_id = 'USR-' . str_pad((string) $user->id, 4, '0', STR_PAD_LEFT);
+                $user->saveQuietly();
+            }
+        });
+    }
+
+    public function userCode(): string
+    {
+        return $this->user_id ?: ('USR-' . str_pad((string) $this->id, 4, '0', STR_PAD_LEFT));
+    }
 
     public function site()
     {
@@ -63,6 +79,51 @@ class User extends Authenticatable
     public function isApproved(): bool
     {
         return $this->isAdmin() || strtolower(trim((string) $this->status)) === 'approved';
+    }
+
+    /**
+     * Return Site_id values assigned to this user (for non-admin site scoping).
+     *
+     * @return array<int>
+     */
+    public function assignedSiteIds(): array
+    {
+        if ($this->isAdmin()) {
+            return Site::pluck('Site_id')->map(fn ($id) => (int) $id)->all();
+        }
+
+        $ids = [];
+
+        if (!empty($this->site_id)) {
+            $ids[] = (int) $this->site_id;
+        }
+
+        if (strtolower(trim($this->roleName())) === 'site engineer') {
+            $engineeredSiteIds = Site::where('site_engineer_id', $this->id)
+                ->pluck('Site_id')
+                ->map(fn ($id) => (int) $id)
+                ->all();
+
+            $ids = array_merge($ids, $engineeredSiteIds);
+        }
+
+        return array_values(array_unique($ids));
+    }
+
+    /**
+     * Check whether this user is allowed to access the given site ID.
+     */
+    public function canAccessSite(int|string|null $siteId): bool
+    {
+        if ($this->isAdmin()) {
+            return true;
+        }
+
+        if ($siteId === null || $siteId === '') {
+            return false;
+        }
+
+        return in_array((int) $siteId, $this->assignedSiteIds(), true);
     }
 
     /**

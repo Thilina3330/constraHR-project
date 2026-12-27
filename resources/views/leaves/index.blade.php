@@ -25,7 +25,7 @@
                 <table class="table table-hover align-middle mb-0">
                     <thead class="table-light">
                         <tr>
-                            <th>Employee</th>
+                            <th>Employee / User</th>
                             <th>Leave Type</th>
                             <th>Start Date</th>
                             <th>End Date</th>
@@ -39,9 +39,20 @@
                         @forelse($leaves as $leave)
                             <tr>
                                 <td class="fw-semibold">
-                                    {{ $leave->employee->name ?? 'N/A' }}
-                                    @if(!empty($leave->employee?->designation ?? $leave->employee?->role))
-                                        <br><small class="text-muted">{{ $leave->employee->designation ?? $leave->employee->role }}</small>
+                                    @if($leave->employee)
+                                        {{ $leave->employee->name }}
+                                        @if(!empty($leave->employee->employee_id))
+                                            <span class="badge bg-secondary font-monospace ms-1">{{ $leave->employee->employee_id }}</span>
+                                        @endif
+                                        @if(!empty($leave->employee->designation ?? $leave->employee->role))
+                                            <br><small class="text-muted">{{ $leave->employee->designation ?? $leave->employee->role }}</small>
+                                        @endif
+                                    @elseif($leave->user)
+                                        {{ $leave->user->name }}
+                                        <span class="badge bg-secondary font-monospace ms-1">{{ $leave->user->userCode() }}</span>
+                                        <br><small class="text-muted">{{ $leave->user->roleName() }} (User)</small>
+                                    @else
+                                        N/A
                                     @endif
                                 </td>
                                 <td class="text-capitalize">{{ $leave->leave_type }}</td>

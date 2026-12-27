@@ -65,9 +65,23 @@
                             <label for="phone" class="col-md-4 col-form-label text-md-end">{{ __('Phone Number') }}</label>
 
                             <div class="col-md-6">
-                                <input id="phone" type="text" class="form-control @error('phone') is-invalid @enderror" name="phone" value="{{ old('phone') }}" placeholder="07X XXX XXXX">
+                                <input id="phone" type="text" class="form-control @error('phone') is-invalid @enderror" name="phone" value="{{ old('phone') }}" placeholder="07X XXX XXXX" pattern="(0[0-9]{2}[\s-]?[0-9]{3}[\s-]?[0-9]{4}|\+94[\s-]?[0-9]{2}[\s-]?[0-9]{3}[\s-]?[0-9]{4})" title="Enter a valid 10-digit phone number (e.g. 0771234567)" required>
 
                                 @error('phone')
+                                    <span class="invalid-feedback" role="alert">
+                                        <strong>{{ $message }}</strong>
+                                    </span>
+                                @enderror
+                            </div>
+                        </div>
+
+                        <div class="row mb-3">
+                            <label for="nic" class="col-md-4 col-form-label text-md-end">{{ __('NIC Number') }}</label>
+
+                            <div class="col-md-6">
+                                <input id="nic" type="text" class="form-control @error('nic') is-invalid @enderror" name="nic" value="{{ old('nic') }}" placeholder="e.g. 199512345678 or 951234567V" pattern="([0-9]{9}[vVxX]|[0-9]{12})" title="Enter a valid NIC (9 digits + V/X or 12 digits)" required>
+
+                                @error('nic')
                                     <span class="invalid-feedback" role="alert">
                                         <strong>{{ $message }}</strong>
                                     </span>

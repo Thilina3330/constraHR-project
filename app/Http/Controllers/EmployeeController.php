@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use App\Models\Employee;
 use App\Models\Site;
 
@@ -11,7 +12,11 @@ class EmployeeController extends Controller
     
     public function index()
     {
-        $employees = Employee::with('site')->latest()->get();
+        $user = Auth::user();
+        $employees = ($user && $user->isAdmin())
+            ? Employee::with('site')->latest()->get()
+            : Employee::with('site')->whereIn('site_id', $user ? $user->assignedSiteIds() : [])->latest()->get();
+
         return view('employe.employe', compact('employees'));
     }
 
@@ -59,6 +64,10 @@ class EmployeeController extends Controller
     public function success($id)
     {
         $employee = Employee::with('site')->findOrFail($id);
+        if (!Auth::user()->canAccessSite($employee->site_id)) {
+            abort(403, 'Unauthorized access to this employee.');
+        }
+
         return view('employe.success', compact('employee'));
     }
 }

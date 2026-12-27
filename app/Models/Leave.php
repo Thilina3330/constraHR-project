@@ -14,6 +14,7 @@ class Leave extends Model
 
     protected $fillable = [
         'employee_id',
+        'user_id',
         'leave_type',
         'start_date',
         'end_date',
@@ -30,5 +31,13 @@ class Leave extends Model
     public function employee()
     {
         return $this->belongsTo(Employee::class, 'employee_id');
+    }
+
+    /**
+     * Get the user associated with this leave request.
+     */
+    public function user()
+    {
+        return $this->belongsTo(User::class, 'user_id');
     }
 }

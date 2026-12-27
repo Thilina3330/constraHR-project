@@ -3,17 +3,41 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Carbon\Carbon;
 use App\Models\Site;
 use App\Models\Employee;
 use App\Models\SiteTask;
+use App\Models\User;
 
 class SiteController extends Controller
 {
     public function index()
     {
-        return view("site.create");
+        $engineers = User::where(function ($query) {
+                $query->where('job_role', 'Site Engineer')
+                    ->orWhere('role', 'Site Engineer');
+            })
+            ->where(function ($query) {
+                $query->where('status', 'approved')
+                    ->orWhereNull('status');
+            })
+            ->orderBy('name')
+            ->get();
+
+        $supervisors = User::where(function ($query) {
+                $query->where('job_role', 'Site Supervisor')
+                    ->orWhere('role', 'Site Supervisor');
+            })
+            ->where(function ($query) {
+                $query->where('status', 'approved')
+                    ->orWhereNull('status');
+            })
+            ->orderBy('name')
+            ->get();
+
+        return view("site.create", compact('engineers', 'supervisors'));
     }
 
     public function store(Request $request)
@@ -24,20 +48,53 @@ class SiteController extends Controller
             'end_date' => 'required|date',
             'location' => 'required|string|max:50',
             'budget' => 'nullable|numeric',
-            'site_engineer_id' => 'required',
+            'site_engineer_id' => 'required|integer',
+            'site_supervisor_id' => 'nullable|exists:users,id',
         ]);
 
-        Site::create($request->all());
+        $site = Site::create([
+            'Site_name' => $request->site_name,
+            'start_date' => $request->start_date,
+            'end_date' => $request->end_date,
+            'location' => $request->location,
+            'budget' => $request->budget,
+            'site_engineer_id' => $request->input('site_engineer_id', 0),
+        ]);
+
+        if ((int) $request->site_engineer_id > 0) {
+            $engineer = User::find((int) $request->site_engineer_id);
+            if ($engineer && empty($engineer->site_id)) {
+                $engineer->update(['site_id' => $site->Site_id]);
+            }
+        }
+
+        if ($request->filled('site_supervisor_id')) {
+            User::where('id', $request->site_supervisor_id)
+                ->update(['site_id' => $site->Site_id]);
+        }
+
         return redirect()->route('site.view')->with('success', 'Site created successfully!');
     }
 
     // Desktop - 17: My Construction Sites List (Real Worker Counts)
     public function viewSite()
     {
-        $sites = Site::with('tasks')->withCount('employees')->get();
+        $user = Auth::user();
+        $isAdmin = $user && $user->isAdmin();
+
+        if ($isAdmin) {
+            $sites = Site::with('tasks')->withCount('employees')->get();
+            $totalWorkers = Employee::count();
+        } else {
+            $assignedSiteIds = $user ? $user->assignedSiteIds() : [];
+            $sites = Site::with('tasks')
+                ->withCount('employees')
+                ->whereIn('Site_id', $assignedSiteIds)
+                ->get();
+            $totalWorkers = Employee::whereIn('site_id', $assignedSiteIds)->count();
+        }
 
         $activeSitesCount = $sites->count();
-        $totalWorkers = Employee::count();
         $avgProgress = $sites->count() > 0 ? $sites->avg(fn($s) => $s->progress_percentage) : 0;
 
         return view('site.view', compact('sites', 'activeSitesCount', 'totalWorkers', 'avgProgress'));
@@ -46,6 +103,10 @@ class SiteController extends Controller
     // Desktop - 18: Site Details View (Real Workers & Today's Attendance)
     public function show($id)
     {
+        if (!Auth::user()->canAccessSite($id)) {
+            abort(403, 'Unauthorized access to this site.');
+        }
+
         $site = Site::with(['tasks', 'expenses', 'employees'])->findOrFail($id);
 
         $completedTasks = $site->tasks->where('status', 'completed');
@@ -76,6 +137,10 @@ class SiteController extends Controller
     // Site Details තුළින් අලුත් Activity / Task එකක් Save කිරීම
     public function storeTask(Request $request, $id)
     {
+        if (!Auth::user()->canAccessSite($id)) {
+            abort(403, 'Unauthorized access to this site.');
+        }
+
         $site = Site::findOrFail($id);
 
         $request->validate([
@@ -102,6 +167,10 @@ class SiteController extends Controller
         ]);
 
         $task = SiteTask::findOrFail($taskId);
+        if (!Auth::user()->canAccessSite($task->site_id)) {
+            abort(403, 'Unauthorized access to this site.');
+        }
+
         $task->update(['status' => $request->status]);
 
         $this->syncSiteProgress($task->site_id);
