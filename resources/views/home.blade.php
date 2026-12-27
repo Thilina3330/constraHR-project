@@ -185,4 +185,154 @@
         </div>
     </div>
 </div>
+
+<!-- Back Navigation Logout Confirmation Modal -->
+<button type="button" id="backLogoutModalTrigger" class="d-none" data-bs-toggle="modal" data-bs-target="#backLogoutModal"></button>
+<div class="modal fade" id="backLogoutModal" tabindex="-1" aria-labelledby="backLogoutModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow">
+            <div class="modal-header text-white" style="background-color: #0B1F3A;">
+                <h5 class="modal-title fw-bold" id="backLogoutModalLabel">Confirm Logout</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body py-4">
+                <p class="mb-0 fs-6">Are you sure you want to log out?</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" id="cancelBackLogoutBtn">Cancel</button>
+                <button type="button" class="btn btn-danger fw-semibold" id="confirmBackLogoutBtn">Yes, Log Out</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const DASHBOARD_FLAG = 'constrahr_on_dashboard';
+    const SHOW_CONFIRM_FLAG = 'constrahr_show_logout_confirm';
+
+    const modalEl = document.getElementById('backLogoutModal');
+    const modalTrigger = document.getElementById('backLogoutModalTrigger');
+    const confirmBtn = document.getElementById('confirmBackLogoutBtn');
+    const logoutForm = document.getElementById('logout-form');
+
+    let isModalOpen = false;
+    let isLoggingOut = false;
+
+    if (modalEl) {
+        modalEl.addEventListener('show.bs.modal', function () {
+            isModalOpen = true;
+        });
+
+        modalEl.addEventListener('hidden.bs.modal', function () {
+            isModalOpen = false;
+            if (!isLoggingOut && (!history.state || history.state.dashboardBackGuard !== 'active')) {
+                history.pushState({ dashboardBackGuard: 'active' }, '', window.location.href);
+            }
+        });
+    }
+
+    function submitLogout() {
+        isLoggingOut = true;
+        sessionStorage.removeItem(DASHBOARD_FLAG);
+        sessionStorage.removeItem(SHOW_CONFIRM_FLAG);
+        if (logoutForm) {
+            logoutForm.submit();
+        }
+    }
+
+    function showLogoutConfirm() {
+        if (isLoggingOut || isModalOpen) {
+            return;
+        }
+
+        let openedViaBootstrap = false;
+        if (modalEl && modalTrigger) {
+            const onShow = function () {
+                openedViaBootstrap = true;
+            };
+            modalEl.addEventListener('show.bs.modal', onShow, { once: true });
+            modalTrigger.click();
+        }
+
+        if (!openedViaBootstrap) {
+            if (window.confirm('Are you sure you want to log out?')) {
+                submitLogout();
+            } else if (!history.state || history.state.dashboardBackGuard !== 'active') {
+                history.pushState({ dashboardBackGuard: 'active' }, '', window.location.href);
+            }
+        }
+    }
+
+    if (confirmBtn) {
+        confirmBtn.addEventListener('click', submitLogout);
+    }
+
+    document.addEventListener('click', function (event) {
+        const link = event.target.closest('a[href]');
+        if (!link) return;
+
+        const href = link.getAttribute('href') || '';
+        if (
+            href === '' ||
+            href.startsWith('#') ||
+            href.startsWith('javascript:') ||
+            href.startsWith('mailto:') ||
+            link.hasAttribute('data-bs-toggle') ||
+            link.target === '_blank' ||
+            event.ctrlKey ||
+            event.metaKey ||
+            event.shiftKey ||
+            event.button === 1
+        ) {
+            return;
+        }
+
+        sessionStorage.removeItem(DASHBOARD_FLAG);
+    });
+
+    document.addEventListener('submit', function (event) {
+        if (event.target && event.target.id === 'logout-form') {
+            isLoggingOut = true;
+        }
+        sessionStorage.removeItem(DASHBOARD_FLAG);
+        sessionStorage.removeItem(SHOW_CONFIRM_FLAG);
+    });
+
+    const navEntries = performance.getEntriesByType ? performance.getEntriesByType('navigation') : [];
+    const navType = navEntries.length > 0 ? navEntries[0].type : '';
+    const hadNoGuardState = !history.state || !history.state.dashboardBackGuard;
+    const shouldPromptOnLoad =
+        sessionStorage.getItem(SHOW_CONFIRM_FLAG) === '1' ||
+        (navType === 'back_forward' && hadNoGuardState && sessionStorage.getItem(DASHBOARD_FLAG) === '1');
+
+    sessionStorage.removeItem(SHOW_CONFIRM_FLAG);
+    sessionStorage.setItem(DASHBOARD_FLAG, '1');
+
+    if (!history.state || !history.state.dashboardBackGuard) {
+        history.replaceState({ dashboardBackGuard: 'base' }, '', window.location.href);
+        history.pushState({ dashboardBackGuard: 'guard' }, '', window.location.href);
+    }
+
+    function armActiveGuard() {
+        if (!isLoggingOut && (!history.state || history.state.dashboardBackGuard !== 'active')) {
+            history.pushState({ dashboardBackGuard: 'active' }, '', window.location.href);
+        }
+    }
+    window.addEventListener('pointerdown', armActiveGuard, { once: true });
+    window.addEventListener('keydown', armActiveGuard, { once: true });
+
+    window.addEventListener('popstate', function () {
+        if (isLoggingOut) {
+            return;
+        }
+        history.pushState({ dashboardBackGuard: 'guard' }, '', window.location.href);
+        showLogoutConfirm();
+    });
+
+    if (shouldPromptOnLoad) {
+        showLogoutConfirm();
+    }
+});
+</script>
 @endsection

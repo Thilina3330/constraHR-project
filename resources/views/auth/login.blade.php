@@ -109,4 +109,13 @@
         </div>
     </div>
 </div>
+
+<script>
+window.addEventListener('pageshow', function (event) {
+    if (event.persisted && sessionStorage.getItem('constrahr_on_dashboard') === '1') {
+        sessionStorage.setItem('constrahr_show_logout_confirm', '1');
+        window.location.replace("{{ route('home') }}");
+    }
+});
+</script>
 @endsection
