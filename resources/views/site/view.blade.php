@@ -27,7 +27,15 @@
                 <div class="d-flex justify-content-between align-items-center mb-2">
                     <div>
                         <h5 class="fw-bold mb-1">{{ $site->Site_name ?? $site->site_name }}</h5>
-                        <small class="text-muted">Site ID: #S-{{ str_pad($site->Site_id, 3, '0', STR_PAD_LEFT) }} | {{ $site->employees_count }} workers</small>
+                        <small class="text-muted">
+                            Site ID: #S-{{ str_pad($site->Site_id, 3, '0', STR_PAD_LEFT) }} | {{ $site->employees_count }} workers
+                            @if($site->siteEngineer)
+                                | Engineer: {{ $site->siteEngineer->name }}
+                            @endif
+                            @if($site->siteSupervisor)
+                                | Supervisor: {{ $site->siteSupervisor->name }}
+                            @endif
+                        </small>
                     </div>
                     <a href="{{ route('site.show', $site->Site_id) }}" class="btn btn-sm btn-dark px-4 fw-semibold">View</a>
                 </div>

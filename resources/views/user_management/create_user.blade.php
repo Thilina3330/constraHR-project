@@ -71,9 +71,7 @@
                             <option value="" disabled {{ old('job_role') ? '' : 'selected' }}>Select role</option>
                             <option value="Site Supervisor" {{ old('job_role') == 'Site Supervisor' ? 'selected' : '' }}>Site Supervisor</option>
                             <option value="Site Engineer" {{ old('job_role') == 'Site Engineer' ? 'selected' : '' }}>Site Engineer</option>
-                            <option value="Project Manager" {{ old('job_role') == 'Project Manager' ? 'selected' : '' }}>Project Manager</option>
-                            <option value="Quantity Surveyor" {{ old('job_role') == 'Quantity Surveyor' ? 'selected' : '' }}>Quantity Surveyor</option>
-                            <option value="HR Officer" {{ old('job_role') == 'HR Officer' ? 'selected' : '' }}>HR Officer</option>
+                           
                         </select>
                         @error('job_role')
                             <div class="invalid-feedback">{{ $message }}</div>

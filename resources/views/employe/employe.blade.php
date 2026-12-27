@@ -5,7 +5,7 @@
     <!-- Header -->
     <div class="d-flex justify-content-between align-items-center mb-4">
         <div>
-            <h4 class="fw-bold mb-0">👷 Employee Management</h4>
+            <h4 class="fw-bold mb-0">Employee Management</h4>
             <small class="text-muted">Manage construction site workers, roles, and QR identity badges</small>
         </div>
         @if(Auth::user()->isAdmin())
@@ -27,7 +27,7 @@
         <div class="card-body p-0">
             <div class="table-responsive">
                 <table class="table table-hover align-middle mb-0">
-                    <thead class="table-dark">
+                    
                         <tr>
                             <th class="ps-4">#</th>
                             <th>Emp ID</th>

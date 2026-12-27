@@ -8,7 +8,7 @@
             <div class="card shadow-sm border-0 rounded-3">
                 <div class="card-body p-4">
                     <div class="d-flex justify-content-between align-items-center mb-4">
-                        <h4 class="card-title fw-bold mb-0">👷 Register New Employee</h4>
+                        <h4 class="card-title fw-bold mb-0"> Register New Employee</h4>
                         <a href="{{ route('employee.index') }}" class="btn btn-outline-secondary btn-sm">← Back to Employees</a>
                     </div>
 

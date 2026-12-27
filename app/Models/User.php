@@ -66,6 +66,26 @@ class User extends Authenticatable
     }
 
     /**
+     * Scope users to Admin-approved accounts matching the given role.
+     */
+    public function scopeApprovedWithRole($query, string $role)
+    {
+        $normalizedRole = strtolower(trim($role));
+
+        return $query
+            ->whereRaw("LOWER(TRIM(COALESCE(status, ''))) = 'approved'")
+            ->where(function ($roleQuery) use ($normalizedRole) {
+                $roleQuery->whereRaw("LOWER(TRIM(COALESCE(job_role, ''))) = ?", [$normalizedRole])
+                    ->orWhere(function ($fallbackQuery) use ($normalizedRole) {
+                        $fallbackQuery->where(function ($emptyJobRole) {
+                            $emptyJobRole->whereNull('job_role')
+                                ->orWhereRaw("TRIM(job_role) = ''");
+                        })->whereRaw("LOWER(TRIM(COALESCE(role, ''))) = ?", [$normalizedRole]);
+                    });
+            });
+    }
+
+    /**
      * The attributes that should be hidden for serialization.
      *
      * @var list<string>

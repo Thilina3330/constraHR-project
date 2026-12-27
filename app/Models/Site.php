@@ -17,7 +17,18 @@ class Site extends Model
         'budget',
         'progress',
         'site_engineer_id',
+        'site_supervisor_id',
     ];
+
+    public function siteEngineer()
+    {
+        return $this->belongsTo(User::class, 'site_engineer_id');
+    }
+
+    public function siteSupervisor()
+    {
+        return $this->belongsTo(User::class, 'site_supervisor_id');
+    }
 
     public function tasks()
     {

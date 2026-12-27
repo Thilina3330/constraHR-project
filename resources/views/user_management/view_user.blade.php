@@ -5,7 +5,7 @@
     <!-- Header -->
     <div class="d-flex justify-content-between align-items-center mb-4">
         <div>
-            <h4 class="fw-bold mb-0">👥 Users & Roles</h4>
+            <h4 class="fw-bold mb-0">Users & Roles</h4>
             <small class="text-muted">Manage system users, roles, and assigned sites</small>
         </div>
         <a href="{{ route('users.create') }}" class="btn text-white fw-bold px-4" style="background-color: #F59E0B;">
@@ -32,7 +32,6 @@
         <div class="card-body p-0">
             <div class="table-responsive">
                 <table class="table table-hover align-middle mb-0">
-                    <thead class="table-dark">
                         <tr>
                             <th class="ps-4">#</th>
                             <th>Full Name</th>

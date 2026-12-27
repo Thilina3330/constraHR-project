@@ -44,6 +44,17 @@
                 <strong class="fs-6 text-dark">Rs. {{ number_format($site->budget, 2) }}</strong>
             </div>
         </div>
+
+        <div class="row text-center border-top mt-3 pt-3">
+            <div class="col-md-6 border-end">
+                <small class="text-muted d-block">Site Engineer</small>
+                <strong class="fs-6">{{ $site->siteEngineer->name ?? 'Not Assigned' }}</strong>
+            </div>
+            <div class="col-md-6">
+                <small class="text-muted d-block">Site Supervisor</small>
+                <strong class="fs-6">{{ $site->siteSupervisor->name ?? 'Not Assigned' }}</strong>
+            </div>
+        </div>
     </div>
 
     <!-- Activities / Tasks Breakdown -->

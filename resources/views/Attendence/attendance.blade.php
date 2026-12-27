@@ -3,7 +3,7 @@
 @section('content')
 <div class="container-fluid py-4 px-4">
     <div class="mb-4">
-        <h3 class="fw-bold mb-1" style="color: #0B1F3A;">📱 QR Attendance</h3>
+        <h3 class="fw-bold mb-1" style="color: #0B1F3A;">QR Attendance</h3>
         <p class="text-muted mb-0">Scan employee QR code to mark daily check-in and check-out.</p>
     </div>
 
