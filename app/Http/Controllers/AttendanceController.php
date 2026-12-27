@@ -9,6 +9,9 @@ use Carbon\Carbon;
 
 class AttendanceController extends Controller
 {
+    private const WORK_START = '08:00';
+    private const WORK_END = '17:00';
+
     public function __construct()
     {
         $this->middleware('auth');
@@ -122,7 +125,7 @@ class AttendanceController extends Controller
 
         
         if (!$existing) {
-            $status = $now->hour >= 9 ? 'late' : 'present';
+            $status = $now->format('H:i') > self::WORK_START ? 'late' : 'present';
 
             DB::table('attendances')->insert([
                 'employee_id' => $employee->id,
@@ -134,7 +137,7 @@ class AttendanceController extends Controller
                 'updated_at' => $now,
             ]);
 
-            return redirect()->back()->with('success', 'Check-in marked (' . $status . ') for ' . $employee->name);
+            return redirect()->back()->with('success', 'Check-in marked (' . $status . ') for ' . $employee->name . ' at ' . $now->format('h:i A'));
         }
 
         
@@ -146,7 +149,9 @@ class AttendanceController extends Controller
                     'updated_at' => $now,
                 ]);
 
-            return redirect()->back()->with('success', 'Check-out marked for ' . $employee->name);
+            $note = $now->format('H:i') < self::WORK_END ? ' (Early leave before 05:00 PM)' : '';
+
+            return redirect()->back()->with('success', 'Check-out marked for ' . $employee->name . ' at ' . $now->format('h:i A') . $note);
         }
 
         
