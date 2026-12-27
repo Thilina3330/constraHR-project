@@ -50,7 +50,13 @@
                 </div>
             </div>
         @empty
-            <div class="card p-4 text-center text-muted">No sites available yet. Click "+ Add New Site" to create one.</div>
+            <div class="card p-4 text-center text-muted">
+                @if(Auth::user()->isAdmin())
+                    No sites available yet. Click "+ Add New Site" to create one.
+                @else
+                    No site assigned to your account yet.
+                @endif
+            </div>
         @endforelse
     </div>
 

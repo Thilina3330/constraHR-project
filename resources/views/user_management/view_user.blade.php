@@ -33,7 +33,7 @@
             <div class="table-responsive">
                 <table class="table table-hover align-middle mb-0">
                         <tr>
-                            <th class="ps-4">#</th>
+                            <th class="ps-4">User ID</th>
                             <th>Full Name</th>
                             <th>Phone Number</th>
                             <th>Assigned Site</th>
@@ -47,7 +47,7 @@
                     <tbody>
                         @forelse ($users as $user)
                             <tr>
-                                <td class="ps-4">{{ $loop->iteration }}</td>
+                                <td class="ps-4"><span class="badge bg-secondary font-monospace">{{ $user->userCode() }}</span></td>
                                 <td class="fw-bold">
                                     {{ $user->name }}
                                     @if (Auth::id() === $user->id)
