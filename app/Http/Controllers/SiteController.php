@@ -17,7 +17,15 @@ class SiteController extends Controller
 {
     public function index()
     {
-        return view("site.create");
+        $siteEngineers = User::approvedWithRole('Site Engineer')
+            ->orderBy('name')
+            ->get();
+
+        $siteSupervisors = User::approvedWithRole('Site Supervisor')
+            ->orderBy('name')
+            ->get();
+
+        return view('site.create', compact('siteEngineers', 'siteSupervisors'));
     }
 
     public function store(Request $request)
@@ -29,8 +37,7 @@ class SiteController extends Controller
             'location' => 'required|string|max:50',
             'budget' => 'nullable|numeric',
             'site_engineer_id' => [
-                'required|integer',
-            'site_supervisor_id' => 'nullable|exists:users,id',
+                'required',
                 'integer',
                 Rule::exists('users', 'id'),
                 $this->approvedRoleRule('Site Engineer'),
@@ -43,14 +50,47 @@ class SiteController extends Controller
             ],
         ]);
 
-        Site::create($request->all());
+        $site = Site::create([
+            'Site_name' => $validated['site_name'],
+            'start_date' => $validated['start_date'],
+            'end_date' => $validated['end_date'],
+            'location' => $validated['location'],
+            'budget' => $validated['budget'] ?? 0,
+            'site_engineer_id' => $validated['site_engineer_id'],
+            'site_supervisor_id' => $validated['site_supervisor_id'] ?? null,
+        ]);
+
+        $engineer = User::find((int) $validated['site_engineer_id']);
+        if ($engineer && empty($engineer->site_id)) {
+            $engineer->update(['site_id' => $site->Site_id]);
+        }
+
+        if (!empty($validated['site_supervisor_id'])) {
+            $supervisor = User::find((int) $validated['site_supervisor_id']);
+            if ($supervisor && empty($supervisor->site_id)) {
+                $supervisor->update(['site_id' => $site->Site_id]);
+            }
+        }
+
         return redirect()->route('site.view')->with('success', 'Site created successfully!');
     }
 
     // Desktop - 17: My Construction Sites List (Real Worker Counts)
     public function viewSite()
     {
-        $sites = Site::with('tasks')->withCount('employees')->get();
+        $user = Auth::user();
+        $isAdmin = $user && $user->isAdmin();
+
+        $sitesQuery = Site::with(['tasks', 'siteEngineer', 'siteSupervisor'])->withCount('employees');
+
+        if ($isAdmin) {
+            $sites = $sitesQuery->get();
+            $totalWorkers = Employee::count();
+        } else {
+            $assignedSiteIds = $user ? $user->assignedSiteIds() : [];
+            $sites = $sitesQuery->whereIn('Site_id', $assignedSiteIds)->get();
+            $totalWorkers = Employee::whereIn('site_id', $assignedSiteIds)->count();
+        }
 
         $activeSitesCount = $sites->count();
         $avgProgress = $sites->count() > 0 ? $sites->avg(fn($s) => $s->progress_percentage) : 0;
@@ -61,7 +101,11 @@ class SiteController extends Controller
     // Desktop - 18: Site Details View (Real Workers & Today's Attendance)
     public function show($id)
     {
-        $site = Site::with(['tasks', 'expenses', 'employees'])->findOrFail($id);
+        if (!Auth::user()->canAccessSite($id)) {
+            abort(403, 'Unauthorized access to this site.');
+        }
+
+        $site = Site::with(['tasks', 'expenses', 'employees', 'siteEngineer', 'siteSupervisor'])->findOrFail($id);
 
         $completedTasks = $site->tasks->where('status', 'completed');
         $inProgressTasks = $site->tasks->where('status', 'in_progress');
