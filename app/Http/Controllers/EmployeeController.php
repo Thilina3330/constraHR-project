@@ -30,11 +30,18 @@ class EmployeeController extends Controller
     
     public function store(Request $request)
     {
+        $request->merge([
+            'phone' => trim((string) $request->phone),
+        ]);
+
         $request->validate([
             'name' => 'required|string|max:255',
-            'phone' => 'nullable|string|max:20',
+            'phone' => ['required', 'string', 'max:20', 'regex:/^(?:0\d{2}[\s-]?\d{3}[\s-]?\d{4}|\+94[\s-]?\d{2}[\s-]?\d{3}[\s-]?\d{4})$/'],
             'designation' => 'required|string',
             'site_id' => 'required|exists:sites,Site_id',
+        ], [
+            'phone.required' => 'Phone number is required.',
+            'phone.regex' => 'Enter a valid 10-digit phone number (e.g. 0771234567 or 077 123 4567).',
         ]);
 
         

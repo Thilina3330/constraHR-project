@@ -27,7 +27,7 @@
                         <!-- Phone Number -->
                         <div class="mb-3">
                             <label for="phone" class="form-label fw-semibold">Phone Number</label>
-                            <input type="text" name="phone" class="form-control @error('phone') is-invalid @enderror" placeholder="e.g. 0771234567" value="{{ old('phone') }}">
+                            <input id="phone" type="tel" name="phone" class="form-control @error('phone') is-invalid @enderror" placeholder="e.g. 0771234567" value="{{ old('phone') }}" pattern="(0[0-9]{2}[\s-]?[0-9]{3}[\s-]?[0-9]{4}|\+94[\s-]?[0-9]{2}[\s-]?[0-9]{3}[\s-]?[0-9]{4})" title="Enter a valid 10-digit phone number (e.g. 0771234567 or 077 123 4567)" required>
                             @error('phone') 
                                 <div class="invalid-feedback">{{ $message }}</div>
                             @enderror
