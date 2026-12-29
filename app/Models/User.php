@@ -82,6 +82,26 @@ class User extends Authenticatable
     }
 
     /**
+     * Scope users to Admin-approved accounts matching the given role.
+     */
+    public function scopeApprovedWithRole($query, string $role)
+    {
+        $normalizedRole = strtolower(trim($role));
+
+        return $query
+            ->whereRaw("LOWER(TRIM(COALESCE(status, ''))) = 'approved'")
+            ->where(function ($roleQuery) use ($normalizedRole) {
+                $roleQuery->whereRaw("LOWER(TRIM(COALESCE(job_role, ''))) = ?", [$normalizedRole])
+                    ->orWhere(function ($fallbackQuery) use ($normalizedRole) {
+                        $fallbackQuery->where(function ($emptyJobRole) {
+                            $emptyJobRole->whereNull('job_role')
+                                ->orWhereRaw("TRIM(job_role) = ''");
+                        })->whereRaw("LOWER(TRIM(COALESCE(role, ''))) = ?", [$normalizedRole]);
+                    });
+            });
+    }
+
+    /**
      * Return Site_id values assigned to this user (for non-admin site scoping).
      *
      * @return array<int>
@@ -98,13 +118,22 @@ class User extends Authenticatable
             $ids[] = (int) $this->site_id;
         }
 
-        if (strtolower(trim($this->roleName())) === 'site engineer') {
+        $normalizedRole = strtolower(trim($this->roleName()));
+
+        if ($normalizedRole === 'site engineer') {
             $engineeredSiteIds = Site::where('site_engineer_id', $this->id)
                 ->pluck('Site_id')
                 ->map(fn ($id) => (int) $id)
                 ->all();
 
             $ids = array_merge($ids, $engineeredSiteIds);
+        } elseif ($normalizedRole === 'site supervisor') {
+            $supervisedSiteIds = Site::where('site_supervisor_id', $this->id)
+                ->pluck('Site_id')
+                ->map(fn ($id) => (int) $id)
+                ->all();
+
+            $ids = array_merge($ids, $supervisedSiteIds);
         }
 
         return array_values(array_unique($ids));

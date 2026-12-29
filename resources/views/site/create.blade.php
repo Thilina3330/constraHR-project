@@ -67,42 +67,43 @@
                             </div>
                         </div>
 
-                        <!-- Select Site Engineer -->
-                        <div class="mb-3">
-                            <label for="site_engineer_id" class="form-label fw-semibold">Select Site Engineer</label>
-                            <select class="form-select @error('site_engineer_id') is-invalid @enderror" name="site_engineer_id" required>
-                                @if(isset($engineers) && $engineers->isNotEmpty())
-                                    <option value="" selected disabled>Select Engineer</option>
-                                    @foreach($engineers as $engineer)
-                                        <option value="{{ $engineer->id }}" {{ old('site_engineer_id') == $engineer->id ? 'selected' : '' }}>
-                                            {{ $engineer->name }}
+                        <!-- Select Site Engineer & Site Supervisor -->
+                        <div class="row mb-4">
+                            <div class="col-md-6 mb-3 mb-md-0">
+                                <label for="site_engineer_id" class="form-label fw-semibold">Select Site Engineer</label>
+                                <select id="site_engineer_id" class="form-select @error('site_engineer_id') is-invalid @enderror" name="site_engineer_id" required>
+                                    <option value="" disabled {{ old('site_engineer_id') ? '' : 'selected' }}>Select Site Engineer</option>
+                                    @foreach ($siteEngineers as $engineer)
+                                        <option value="{{ $engineer->id }}" {{ (string) old('site_engineer_id') === (string) $engineer->id ? 'selected' : '' }}>
+                                            {{ $engineer->name }}{{ $engineer->email ? ' (' . $engineer->email . ')' : '' }}
                                         </option>
                                     @endforeach
-                                @else
-                                    <option value="0" selected>No Site Engineer Registered Yet (Unassigned)</option>
+                                </select>
+                                @error('site_engineer_id')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
+                                @if ($siteEngineers->isEmpty())
+                                    <small class="text-danger d-block mt-1">No Admin-approved Site Engineer accounts available.</small>
                                 @endif
-                            </select>
-                            @error('site_engineer_id') 
-                                <div class="invalid-feedback">{{ $message }}</div>
-                            @enderror
-                        </div>
+                            </div>
 
-                        <!-- Select Site Supervisor (Optional) -->
-                        <div class="mb-4">
-                            <label for="site_supervisor_id" class="form-label fw-semibold">Select Site Supervisor (Optional)</label>
-                            <select class="form-select @error('site_supervisor_id') is-invalid @enderror" name="site_supervisor_id">
-                                <option value="">-- Select Site Supervisor (Optional) --</option>
-                                @if(isset($supervisors))
-                                    @foreach($supervisors as $supervisor)
-                                        <option value="{{ $supervisor->id }}" {{ old('site_supervisor_id') == $supervisor->id ? 'selected' : '' }}>
-                                            {{ $supervisor->name }}
+                            <div class="col-md-6">
+                                <label for="site_supervisor_id" class="form-label fw-semibold">Select Site Supervisor</label>
+                                <select id="site_supervisor_id" class="form-select @error('site_supervisor_id') is-invalid @enderror" name="site_supervisor_id">
+                                    <option value="" {{ old('site_supervisor_id') ? '' : 'selected' }}>Select Site Supervisor</option>
+                                    @foreach ($siteSupervisors as $supervisor)
+                                        <option value="{{ $supervisor->id }}" {{ (string) old('site_supervisor_id') === (string) $supervisor->id ? 'selected' : '' }}>
+                                            {{ $supervisor->name }}{{ $supervisor->email ? ' (' . $supervisor->email . ')' : '' }}
                                         </option>
                                     @endforeach
+                                </select>
+                                @error('site_supervisor_id')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
+                                @if ($siteSupervisors->isEmpty())
+                                    <small class="text-muted d-block mt-1">No Admin-approved Site Supervisor accounts available.</small>
                                 @endif
-                            </select>
-                            @error('site_supervisor_id')
-                                <div class="invalid-feedback">{{ $message }}</div>
-                            @enderror
+                            </div>
                         </div>
 
                         <!-- Submit Button -->

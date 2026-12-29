@@ -223,4 +223,74 @@ class CreateSiteStaffSelectionTest extends TestCase
         $wrongRoleResponse->assertSessionHasErrors(['site_supervisor_id']);
         $this->assertDatabaseCount('sites', 0);
     }
+
+    public function test_assigned_engineer_and_supervisor_can_view_their_site_only(): void
+    {
+        $admin = $this->createAdmin();
+
+        $engineer = User::create([
+            'name' => 'Site Eng',
+            'email' => 'eng.access@example.com',
+            'password' => bcrypt('password123'),
+            'role' => 'Site Engineer',
+            'job_role' => 'Site Engineer',
+            'status' => 'approved',
+        ]);
+
+        $supervisor = User::create([
+            'name' => 'Site Sup',
+            'email' => 'sup.access@example.com',
+            'password' => bcrypt('password123'),
+            'role' => 'Site Supervisor',
+            'job_role' => 'Site Supervisor',
+            'status' => 'approved',
+        ]);
+
+        $otherEngineer = User::create([
+            'name' => 'Other Eng',
+            'email' => 'other.eng@example.com',
+            'password' => bcrypt('password123'),
+            'role' => 'Site Engineer',
+            'job_role' => 'Site Engineer',
+            'status' => 'approved',
+        ]);
+
+        $assignedSite = Site::create([
+            'Site_name' => 'Assigned Site',
+            'start_date' => '2026-12-27',
+            'end_date' => '2027-03-31',
+            'location' => 'Colombo',
+            'budget' => 100000,
+            'site_engineer_id' => $engineer->id,
+            'site_supervisor_id' => $supervisor->id,
+        ]);
+
+        $otherSite = Site::create([
+            'Site_name' => 'Other Site',
+            'start_date' => '2026-12-27',
+            'end_date' => '2027-03-31',
+            'location' => 'Kandy',
+            'budget' => 100000,
+            'site_engineer_id' => $otherEngineer->id,
+            'site_supervisor_id' => null,
+        ]);
+
+        $adminView = $this->actingAs($admin)->get(route('site.view'));
+        $adminView->assertStatus(200);
+        $adminView->assertSee('Assigned Site');
+        $adminView->assertSee('Other Site');
+
+        $engView = $this->actingAs($engineer)->get(route('site.view'));
+        $engView->assertStatus(200);
+        $engView->assertSee('Assigned Site');
+        $engView->assertDontSee('Other Site');
+
+        $supView = $this->actingAs($supervisor)->get(route('site.view'));
+        $supView->assertStatus(200);
+        $supView->assertSee('Assigned Site');
+        $supView->assertDontSee('Other Site');
+
+        $this->actingAs($supervisor)->get(route('site.show', $assignedSite->Site_id))->assertStatus(200);
+        $this->actingAs($supervisor)->get(route('site.show', $otherSite->Site_id))->assertStatus(403);
+    }
 }
