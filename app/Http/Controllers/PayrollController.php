@@ -42,7 +42,7 @@ class PayrollController extends Controller
             $daysWorked = Attendance::where('employee_id', $emp->id)
                 ->whereMonth('date', $month)
                 ->whereYear('date', $year)
-                ->whereIn('status', ['Present', 'Late'])
+                ->whereIn('status', ['present', 'late', 'Present', 'Late'])
                 ->count();
 
             $basicSalary = $daysWorked * $emp->daily_wage;
