@@ -18,7 +18,6 @@ return new class extends Migration
             $table->enum('status', ['completed', 'in_progress', 'pending'])->default('pending');
             $table->timestamps();
 
-            // sites table එක සමඟ සම්බන්ධ කිරීම (Foreign Key)
             $table->foreign('site_id')->references('Site_id')->on('sites')->onDelete('cascade');
         });
     }

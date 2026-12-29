@@ -12,7 +12,6 @@
             <a href="{{ route('expenses.create') }}" class="btn btn-outline-warning fw-semibold text-dark">
                 + Add Expense Page
             </a>
-            <!-- Modal එක open කරන Button එක -->
             <button type="button" class="btn text-white fw-bold px-4" style="background-color: #F59E0B;" data-bs-toggle="modal" data-bs-target="#addExpenseModal">
                 + Quick Record
             </button>

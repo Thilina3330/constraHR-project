@@ -16,13 +16,10 @@ class SiteExpenseController extends Controller
         $isAdmin = $user && $user->isAdmin();
 
         if ($isAdmin) {
-            // සියලුම Expenses අලුත්ම ඒවා මුලින් එන සේ ලබා ගැනීම
             $recentExpenses = SiteExpense::with('site')->latest()->get();
 
-            // මුළු වියදම (Total Expenses)
             $totalExpenses = SiteExpense::sum('amount');
 
-            // එක් එක් Site එක අනුව වියදම් එකතුව (Kegalle, Colombo cards සඳහා)
             $sitesWithExpenses = Site::withSum('expenses', 'amount')->get();
         } else {
             $assignedSiteIds = $user ? $user->assignedSiteIds() : [];
@@ -54,7 +51,6 @@ class SiteExpenseController extends Controller
         return view('expenses.create', compact('sites'));
     }
 
-    // අලුත් Expense එකක් Save කිරීම
     public function store(Request $request)
     {
         $request->validate([

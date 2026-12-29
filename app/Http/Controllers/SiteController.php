@@ -90,7 +90,6 @@ class SiteController extends Controller
         ));
     }
 
-    // Site Details තුළින් අලුත් Activity / Task එකක් Save කිරීම
     public function storeTask(Request $request, $id)
     {
         if (!Auth::user()->canAccessSite($id)) {

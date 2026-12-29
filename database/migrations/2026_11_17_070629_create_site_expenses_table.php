@@ -15,12 +15,11 @@ return new class extends Migration
             $table->id();
             $table->unsignedBigInteger('site_id');
             $table->date('expense_date');
-            $table->string('category'); // Materials, Transport, Equipment, Labor ආදිය
+            $table->string('category');
             $table->decimal('amount', 12, 2);
             $table->string('description')->nullable();
             $table->timestamps();
 
-            // sites table එක සමඟ සම්බන්ධ කිරීම (Foreign Key)
             $table->foreign('site_id')->references('Site_id')->on('sites')->onDelete('cascade');
         });
     }

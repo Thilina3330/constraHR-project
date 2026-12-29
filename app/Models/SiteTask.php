@@ -12,7 +12,6 @@ class SiteTask extends Model
         'status',
     ];
 
-    // Task එක අයිති Site එක ලබා ගැනීම
     public function site()
     {
         return $this->belongsTo(Site::class, 'site_id', 'Site_id');
