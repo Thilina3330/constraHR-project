@@ -64,9 +64,12 @@ Route::middleware(['auth', 'role:Admin,Site Engineer,Site Supervisor'])->group(f
         Route::get('/create-site', [SiteController::class, 'index'])->name('site.create');
         Route::post('/store_site', [SiteController::class, 'store'])->name('site.store');
 
-        // Add Employee
+        // Employee Management (Create / Edit / Delete)
         Route::get('/create-employee', [EmployeeController::class, 'create'])->name('employee.create');
         Route::post('/store-employee', [EmployeeController::class, 'store'])->name('employee.store');
+        Route::get('/employee/{id}/edit', [EmployeeController::class, 'edit'])->name('employee.edit');
+        Route::put('/employee/{id}', [EmployeeController::class, 'update'])->name('employee.update');
+        Route::delete('/employee/{id}', [EmployeeController::class, 'destroy'])->name('employee.destroy');
 
         // Leave Approval
         Route::post('/leaves/{id}/status', [LeaveController::class, 'updateStatus'])->name('leaves.status');

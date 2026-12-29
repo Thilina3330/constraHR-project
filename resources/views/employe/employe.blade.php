@@ -27,7 +27,7 @@
         <div class="card-body p-0">
             <div class="table-responsive">
                 <table class="table table-hover align-middle mb-0">
-                    
+                    <thead>
                         <tr>
                             <th class="ps-4">#</th>
                             <th>Emp ID</th>
@@ -37,6 +37,9 @@
                             <th>Phone</th>
                             <th>Status</th>
                             <th class="text-center">QR Badge</th>
+                            @if(Auth::user()->isAdmin())
+                                <th class="text-center">Actions</th>
+                            @endif
                         </tr>
                     </thead>
                     <tbody>
@@ -48,20 +51,40 @@
                                 <td>
                                     <span class="badge bg-warning text-dark">{{ $emp->designation }}</span>
                                 </td>
-                                <td>{{ $emp->site->Site_name ?? $emp->site->site_name }}</td>
+                                <td>{{ $emp->site?->Site_name ?? $emp->site?->site_name ?? 'N/A' }}</td>
                                 <td>{{ $emp->phone ?? 'N/A' }}</td>
                                 <td>
-                                    <span class="badge bg-success">Active</span>
+                                    @if(($emp->status ?? 'active') === 'active')
+                                        <span class="badge bg-success">Active</span>
+                                    @else
+                                        <span class="badge bg-secondary">Inactive</span>
+                                    @endif
                                 </td>
                                 <td class="text-center">
                                     <a href="{{ route('employee.success', $emp->id) }}" class="btn btn-sm btn-outline-dark fw-semibold px-3">
                                         📱 View QR
                                     </a>
                                 </td>
+                                @if(Auth::user()->isAdmin())
+                                    <td class="text-center">
+                                        <div class="d-inline-flex gap-2">
+                                            <a href="{{ route('employee.edit', $emp->id) }}" class="btn btn-sm btn-outline-primary fw-semibold px-3">
+                                                Edit
+                                            </a>
+                                            <form action="{{ route('employee.destroy', $emp->id) }}" method="POST" onsubmit="return confirm('Are you sure you want to delete this employee?');">
+                                                @csrf
+                                                @method('DELETE')
+                                                <button type="submit" class="btn btn-sm btn-outline-danger fw-semibold px-3">
+                                                    Delete
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </td>
+                                @endif
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="8" class="text-center py-5 text-muted">
+                                <td colspan="{{ Auth::user()->isAdmin() ? 9 : 8 }}" class="text-center py-5 text-muted">
                                     <p class="mb-2 fs-5">No employees registered yet.</p>
                                     @if(Auth::user()->isAdmin())
                                         <a href="{{ route('employee.create') }}" class="btn btn-warning fw-semibold">+ Register First Employee</a>
