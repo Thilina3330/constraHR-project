@@ -11,6 +11,7 @@ class AttendanceController extends Controller
 {
     private const WORK_START = '08:00';
     private const WORK_END = '17:00';
+    private const CHECKOUT_COOLDOWN_MINUTES = 2;
 
     public function __construct()
     {
@@ -24,7 +25,11 @@ class AttendanceController extends Controller
         $isAdmin = $user && $user->isAdmin();
         $assignedSiteIds = $isAdmin ? [] : ($user ? $user->assignedSiteIds() : []);
 
-        $workersQuery = DB::table('employees');
+        $workersQuery = DB::table('employees')
+            ->where(function ($query) {
+                $query->where('status', 'active')
+                    ->orWhereNull('status');
+            });
         if (!$isAdmin) {
             $workersQuery->whereIn('site_id', $assignedSiteIds);
         }
@@ -111,6 +116,10 @@ class AttendanceController extends Controller
             return redirect()->back()->with('error', 'Invalid QR code. Worker not found.');
         }
 
+        if (strtolower((string) ($employee->status ?? 'active')) === 'inactive') {
+            return redirect()->back()->with('error', $employee->name . ' is inactive and cannot mark attendance.');
+        }
+
         if (!Auth::user()->canAccessSite($employee->site_id)) {
             return redirect()->back()->with('error', 'This worker is not assigned to your site.');
         }
@@ -142,6 +151,16 @@ class AttendanceController extends Controller
 
         
         if (is_null($existing->check_out)) {
+            $checkInTime = Carbon::parse($today . ' ' . $existing->check_in);
+            $secondsSinceCheckIn = $checkInTime->diffInSeconds($now, false);
+
+            if ($secondsSinceCheckIn < self::CHECKOUT_COOLDOWN_MINUTES * 60) {
+                return redirect()->back()->with(
+                    'info',
+                    $employee->name . ' already checked in at ' . $checkInTime->format('h:i A') . '. Please wait at least ' . self::CHECKOUT_COOLDOWN_MINUTES . ' minutes before checking out.'
+                );
+            }
+
             DB::table('attendances')
                 ->where('id', $existing->id)
                 ->update([

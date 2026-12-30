@@ -14,7 +14,7 @@ return new class extends Migration
         if (!Schema::hasTable('attendances')) {
             Schema::create('attendances', function (Blueprint $table) {
                 $table->id();
-                $table->unsignedBigInteger('employee_id');
+                $table->foreignId('employee_id')->constrained('employees')->onDelete('cascade');
                 $table->unsignedBigInteger('site_id')->nullable();
                 $table->date('date');
                 $table->time('check_in')->nullable();
@@ -23,7 +23,6 @@ return new class extends Migration
                 $table->timestamps();
 
                 $table->unique(['employee_id', 'date']);
-                $table->foreign('employee_id')->references('id')->on('employees')->onDelete('cascade');
                 $table->foreign('site_id')->references('Site_id')->on('sites')->onDelete('set null');
             });
         }

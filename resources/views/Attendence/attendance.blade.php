@@ -111,9 +111,14 @@
 <script>
     document.addEventListener('DOMContentLoaded', function () {
         if (typeof Html5QrcodeScanner !== 'undefined') {
+            let isSubmitting = false;
             const scanner = new Html5QrcodeScanner("qr-reader", { fps: 10, qrbox: 200 });
             scanner.render(function (decodedText) {
-                scanner.clear();
+                if (isSubmitting) {
+                    return;
+                }
+                isSubmitting = true;
+                scanner.clear().catch(() => {});
                 document.getElementById('qr_code_input').value = decodedText;
                 document.getElementById('qr-form').submit();
             });
